@@ -1,5 +1,5 @@
 // Sidan hämtas från nätet när den öppnas eller laddas om. Utan nät, eller efter WAIT ms, visas den sparade.
-const CACHE = "key-roulette-29";
+const CACHE = "key-roulette-30";
 const WAIT = 2500;
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
