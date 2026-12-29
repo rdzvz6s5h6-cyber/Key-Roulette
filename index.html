@@ -60,9 +60,8 @@ html{overscroll-behavior-y:none}
 #info,#hi{width:32px;padding:0;border-radius:16px;font:italic 700 18px/1 Georgia,serif}#hi{flex:none;width:44px;border-radius:22px;font-size:22px}#info::after{inset:-7px}
 #card table{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px}#card th,#card td{padding:5px 4px;text-align:left;border-bottom:1px solid var(--line)}#card thead th{color:var(--dim);font-size:14px;font-weight:600}
 #card #chart{table-layout:fixed;width:calc(100% + 20px);margin:8px -10px 10px;font-size:clamp(13px,3.9vw,16px)}#chart th,#chart td{padding:6px 0!important;text-align:center!important;white-space:nowrap}#chart small{display:block;font-weight:500;font-size:12px}#chart tbody tr:nth-child(odd){background:#ffffff0a}#chart .here{box-shadow:inset 0 0 0 1.5px var(--status)}
-#demo svg{display:block;overflow:visible;margin:0 auto;width:100%;height:clamp(120px,var(--vh,100dvh) - 292px - var(--ex,0px),400px)}#demo text{font-weight:700;text-anchor:middle;font-family:inherit}#demo p{min-height:1.42em;margin:2px 0 8px!important;text-align:center;font-size:clamp(14px,4.1vw,17px)!important;font-weight:600}
-#hand{transition:transform .6s ease-in-out}#hand.tap path{animation:tap .45s ease-in-out}#hand.tap circle{animation:ripple .6s ease-out}#hand circle{opacity:0}@keyframes tap{50%{transform:scale(.86)}}@keyframes ripple{from{opacity:.9;r:4px}to{opacity:0;r:34px}}
-#demo.still{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#demo.still svg{height:auto}#demo.still p{font-size:13px!important;line-height:1.3;font-weight:500}
+#demo svg{display:block;overflow:visible;margin:0 auto;width:100%;height:clamp(120px,var(--vh,100dvh) - 286px - var(--ex,0px),400px);touch-action:manipulation;-webkit-tap-highlight-color:transparent}#demo svg[role=button]{cursor:pointer}#demo svg:focus:not(:focus-visible){outline:0}#demo text{font-weight:700;text-anchor:middle;font-family:inherit}#cap{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 6px}#cap p{flex:1;text-align:center;text-wrap:balance;font-size:16px;line-height:1.3;font-weight:600}#cap p:has(+button:not([hidden])){text-align:left}#cap button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;font-weight:700;font-size:16px;background:var(--tap);border:1px solid var(--edge);color:var(--ink)}#cap [hidden],#card.show:not(.done) #listen{display:none}#card.show:not(.done){--ex:0px!important}
+#hand{pointer-events:none;transition:transform .6s ease-in-out}#hand>g>path{animation:nudge 1.4s ease-in-out infinite}@keyframes nudge{50%{translate:0 7px}}@media(prefers-reduced-motion:reduce){#hand>g>path{animation:none}}#hand.tap path{animation:tap .45s ease-in-out}#hand.tap circle{animation:ripple .6s ease-out}#hand circle{opacity:0}@keyframes tap{50%{transform:scale(.86)}}@keyframes ripple{from{opacity:.9;r:4px}to{opacity:0;r:34px}}
 #card.show #tabs,#card.show #more0{display:none}#card.show{padding-bottom:18px}
 #card .go{width:100%;min-height:52px;margin-top:18px}
 #listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
@@ -139,7 +138,7 @@ html{overscroll-behavior-y:none}
 .play header{grid-row:1}#score{grid-row:2}#rad{grid-row:3;margin:0}#bars{grid-row:4}.play.bar #ring{grid-row:1/7}#app.play.bar{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}.play.bar #fb{grid-row:5}.play.bar #deck{grid-row:6}#bars div{flex-direction:row;gap:5px;padding:2px 0;font-size:12px}#bars b{font-size:14px}#bars.long{grid-template-columns:repeat(6,1fr)}#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
 #piano{height:clamp(96px,var(--vh,100dvh)*.36,170px)}
 }
-@media(orientation:landscape) and (max-height:520px){#card.show{max-width:660px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto 1fr auto;column-gap:20px}#card.show #pane0{display:contents}#card.show #demo{grid-area:1/1/5/2}#card.show #cardtop{margin:0;padding:0 0 8px;grid-column:2}#card.show #sheeth{grid-column:2;margin:0;font-size:20px}#card.show #listen{grid-column:2;margin-top:8px;align-content:start}#card.show .go{grid-column:2;margin-top:10px;min-height:46px}#card.show #demo:not(.still) svg{height:calc(var(--vh,100dvh) - 96px)}#card.show #demo.still{align-content:center}}
+@media(orientation:landscape) and (max-height:520px){#card.show{max-width:660px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto 1fr auto;column-gap:20px}#card.show #pane0{display:contents}#card.show #demo{grid-area:1/1/5/2}#card.show #cardtop{margin:0;padding:0 0 8px;grid-column:2}#card.show #sheeth{grid-column:2;margin:0;font-size:20px}#card.show #listen{grid-area:3/2;margin-top:8px;align-content:start}#card.show .go{grid-area:4/2;margin-top:10px;min-height:46px}#card.show #demo svg{height:calc(var(--vh,100dvh) - 116px)}}
 @media(max-height:600px){#hellopic{display:none}}
 @media(orientation:landscape) and (max-height:520px){#hello>div{max-width:520px;padding:12px 18px}#hello h2{margin:0 0 4px}#hello ol{margin-top:8px}#hello .note{margin-top:8px}#hello .two .go{margin-top:10px;min-height:46px}#hellopic,#cheerme{display:none}#cheer>div{max-width:620px;padding:12px 18px}#cheer .two .go{min-height:46px;margin-top:10px}#cheer h2{font-size:22px}#cheert .grp{margin-top:8px}#hello ol{gap:6px}#cell{min-height:0;padding:8px 14px}}
 @media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}#bars{gap:2px 4px}.play.bar #fb{font-size:12px;line-height:1.15}#bars div,#bars.long div{padding:0;border-width:1px;font-size:11px;line-height:1.1}#bars b,#bars.long b{font-size:12px}}
@@ -822,41 +821,39 @@ function sheet(first){
   $("begin").textContent=spins?"Fortsätt":"Börja";$("sheet").hidden=false;tab(0);
   $("sheet").scrollTop=0;$("begin").focus({preventScroll:true});
 }
-/* visningen: en kort film av uppgiften, byggd av spelets egen cirkel och piano. Alltid i C, utan ljud. */
-let seen={},film=0; // seen: nivåer där visningen har visats
+/* genomgången: uppgiften i miniatyr, byggd av spelets egen cirkel och piano, alltid i C. Man trycker själv där fingret pekar och läser i sin egen takt. */
+let seen={},film=0; // seen: nivåer där genomgången har visats
 try{const o=JSON.parse(localStorage.getItem("key-roulette_visat"));if(o&&typeof o==="object")seen=o}catch(e){}
 const KEYX=[0,.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6]; // tangentens plats i vita tangenter
+// Ett steg: cap är texten, key eller mid är det man ska trycka på. Utan dem finns knappen Nästa.
 function scenes(){
   const g=level===5&&PROG[prog],w=mode==="w",L=w?11:0,start=w?12+L:0,home=w?"Dm":"C",out=[],put={[start]:["land",home]},keys={[cellPc(start)]:"home"};
-  const add=(cap,ms,o={})=>out.push({cap,ms,tiles:{...put},keys:{...keys},hub:["",""],...o});
-  const answer=(c,n,on,hub,where,say,first)=>{
-    if(where)add(where,first?2100:1100,{on:[c,on],hub});
-    add(first?"Svara på pianot":where||`${hub[0]} ${hub[1]}`,first?800:700,{on:[c,on],hub,key:cellPc(c)});
-    put[c]=["ok",n];keys[cellPc(c)]="hit";
-    add(say,first?1500:900,{hub,key:cellPc(c),tap:true});delete keys[cellPc(c)];
+  const add=(cap,o={})=>out.push({cap,tiles:{...put},keys:{...keys},hub:["",""],...o});
+  const hit=(c,n)=>{for(const k in keys)if(keys[k]==="hit")delete keys[k];put[c]=["ok",n];keys[cellPc(c)]="hit"};
+  const answer=(c,n,on,hub,where,say)=>{
+    add(where,{on:[c,on],hub});add(`Svaret är ${n}. Tryck på ${PCN[cellPc(c)]}`,{on:[c,on],hub,key:cellPc(c),cell:c,seven:/7$/.test(n)});
+    hit(c,n);if(say)add(say,{hub});
   };
-  out.push({cap:"Tryck i mitten",ms:1000,glow:true,hub:["Tryck","här"],mid:true,tiles:{},keys:{}},{cap:"Tryck i mitten",ms:600,glow:true,hub:["Tryck","här"],mid:true,tap:true,tiles:{},keys:{}},{cap:"Ljuset söker en tonart",ms:700,lit:[3,17,20,28,6,34,9],hub:["",""],mid:true,tiles:{},keys:{}});
-  add(w?"Ljuset stannar på ett ackord":"Ljuset stannar på en tonart",900,{mid:true});
-  if(mode==="r"){answer(1,"G","V?",["V","i C?"],"V ligger ett steg medurs","Rätt! Sedan V i G",true);keys[7]="home";delete keys[0];answer(2,"D","V?",["V","i G?"],"","Fortsätt hela varvet runt")}
-  else if(w)answer(0,"C","I?",["Dm","är ii i …?"],"Tonarten ligger ett steg medurs","Rätt! Dm är ii i C",true);
-  else if(g)[...mode].forEach((t,i)=>answer(cell(0,t),chordName(0,t),DEG[t]+"?",[DEG[t],"i C?"],i?"":"Fyll i takterna i ordning",i===mode.length-1?"Sedan spelas hela följden":`Rätt! ${DEG[t]} i C är ${chordName(0,t)}`,!i));
+  add("Tryck i mitten för att börja",{glow:true,hub:["Tryck","här"],mid:true,tiles:{},keys:{}});
+  add(w?"Ljuset stannar på ett ackord, här Dm":"Ljuset stannar på en tonart, här C");
+  if(mode==="r"){answer(1,"G","V?",["V","i C?"],"V ligger ett steg medurs","");keys[7]="home";delete keys[0];answer(2,"D","V?",["V","i G?"],"Rätt! Nu frågas V i G","Rätt! Fortsätt så hela varvet runt")}
+  else if(w)answer(0,"C","I?",["Dm","är ii i …?"],"Frågan: Dm är ii i vilken tonart? Ett steg medurs","Rätt! Dm är ii i C");
+  else if(g){const l=[...new Set(mode)].slice(0,3);l.forEach((t,i)=>answer(cell(0,t),chordName(0,t),DEG[t]+"?",[DEG[t],"i C?"],i?`Rätt! Nu ${DEG[t]}: ${WHERE[t]}`:`Fyll i takterna i ordning. ${DEG[t]}: ${WHERE[t]}`,i===l.length-1?"Rätt! När alla är ifyllda spelas följden":""))}
   else{
     const t=[...mode.replace("s","A")][0]||"5",m=level===0||daily||level<0?t==="4"&&level>=0?"5":t:t,q=daily?"5":m;
-    if(SEC[q]){const a=cell(0,SEC[q][0]);put[a]=["aim",chordName(0,SEC[q][0])];add(`Hitta först ${DEG[SEC[q][0]]}: ${chordName(0,SEC[q][0])}`,1500,{hub:[DEG[q],"i C?"]});answer(cell(0,q),chordName(0,q),DEG[q]+"?",[DEG[q],"i C?"],"Sedan ett steg medurs",`Rätt! ${chordName(0,q)} leder till ${chordName(0,SEC[q][0])}`,true)}
-    else answer(cell(0,q),chordName(0,q),DEG[q]+"?",[DEG[q],"i C?"],`${DEG[q]}: ${WHERE[q]}`,`Rätt! ${DEG[q]} i C är ${chordName(0,q)}`,true);
+    if(SEC[q]){const a=cell(0,SEC[q][0]);put[a]=["aim",chordName(0,SEC[q][0])];add(`Hitta först målet: ${DEG[SEC[q][0]]} i C är ${chordName(0,SEC[q][0])}`,{hub:[DEG[q],"i C?"]});answer(cell(0,q),chordName(0,q),DEG[q]+"?",[DEG[q],"i C?"],"Gå sedan ett steg medurs från målet",`Rätt! ${chordName(0,q)} leder till ${chordName(0,SEC[q][0])}`)}
+    else answer(cell(0,q),chordName(0,q),DEG[q]+"?",[DEG[q],"i C?"],`Frågan: ${DEG[q]} i C? ${DEG[q]} ligger ${WHERE[q]}`,`Rätt! ${DEG[q]} i C är ${chordName(0,q)}`);
   }
-  if(out.length>12)for(const f of out)f.ms*=.72;   // långa följder går lite fortare
-  out.at(-1).ms+=900;
   return out;
 }
-// En bild ur visningen
+// En bild ur genomgången
 function picture(f){
   const q=level===5?bars():[],n=q.length>5?4:q.length||1,rows=Math.ceil(q.length/n),top=rows*26,tw=306/7,P=342,H=88;
   let h="";
   for(let ring=0;ring<3;ring++)for(let k=0;k<12;k++){
     const c=ring*12+k,[r1,r2,rt,fs]=R[ring],on=f.on&&f.on[0]===c,m=f.tiles[c],text=on?f.on[1]:m?m[1]:"",[x,y]=at(k*30,rt);
     const fill=on?"#f1f4ff":m?m[0]==="ok"?"#a3dfbd":m[0]==="land"?tint(k,ring,true):"#94a1be":f.glow||f.lit&&f.lit.includes(c)?tint(k,ring,!f.glow):ring<2?"#2a3347":"#1d2432";
-    h+=`<path d="${arc(k,r1,r2,.3)}" fill="${fill}" stroke="#11151f" stroke-width="2"/>${on?sparks(k,r1,r2):""}${text?`<text x="${x}" y="${y+fs*.36}" font-size="${fs*(text.length>3?.75:1)}" fill="#161b28">${text}</text>`:""}`;
+    h+=`<path d="${arc(k,r1,r2,.3)}" fill="${fill}" stroke="#11151f" stroke-width="2"/>${on?sparks(k,r1,r2):""}${text?`<text x="${x}" y="${y+fs*.36}" font-size="${fs*(text.length>5?.5:text.length>4?.58:text.length>3?.75:1)}" fill="#161b28">${text}</text>`:""}`;
   }
   const mid=f.hub[0]==="Tryck";
   h+=`<circle cx="180" cy="180" r="48" fill="${mid?"var(--go)":"#11151f"}"/><text x="180" y="${f.hub[1]?182:190}" font-size="${f.hub[0].length>4?26:30}" fill="${mid?"#161b28":"#fff"}">${f.hub[0]}</text><text x="180" y="207" font-size="19" fill="${mid?"#161b28":"#b3bccf"}">${f.hub[1]}</text>`;
@@ -871,27 +868,40 @@ function picture(f){
   return {box:`25 ${27-top} 310 ${H+P+10+top}`,h};
 }
 const HAND='<g transform="scale(.8)"><circle r="4" fill="none" stroke="#fff" stroke-width="4"/><path d="M-8 8a8 8 0 0 1 16 0v24l19 5a11 11 0 0 1 8 12l-3 20a11 11 0 0 1-11 9H-1a13 13 0 0 1-10-5l-18-26a7 7 0 0 1 11-9l10 8z" fill="#fff" stroke="#11151f" stroke-width="2.5" stroke-linejoin="round"/></g>';
-const tip=f=>f.key==null?f.mid?[180,217]:[270,300]:[27+(KEYX[f.key]+.5)*306/7,KEYX[f.key]%1?378:423];
+const tip=f=>f.mid?[180,217]:[27+(KEYX[f.key]+.5)*306/7,KEYX[f.key]%1?378:423];
 const stopFilm=()=>{clearTimeout(film);film=0};
 function demo(){
   stopFilm();
-  const l=scenes(),d=$("demo"),caps=[...new Set(l.map(f=>f.cap))].join(". ");
-  const hand=f=>`<g transform="translate(${tip(f)})">${HAND}</g>`;
-  if(calm()){ // minskad rörelse: tre stillbilder
-    const a=l[0],b=l.find(f=>f.on),c=l.findLast(f=>f.tap);d.className="still";
-    d.innerHTML=[a,b,c].map(f=>{const x=picture(f);return `<div><svg viewBox="${x.box}" role="img" aria-label="${f.cap}">${x.h}${f===b?"":hand(f)}</svg><p>${f.cap}</p></div>`}).join("");
-    return;
-  }
-  d.className="";
-  d.innerHTML=`<p aria-hidden="true"></p><svg viewBox="${picture(l[0]).box}" role="img" aria-label="${caps}"><g></g><g id="hand">${HAND}</g></svg>`;
-  const [pic,h]=d.querySelector("svg").children,cap=d.querySelector("p");let i=0;
-  const next=()=>{
-    const f=l[i];pic.innerHTML=picture(f).h;cap.textContent=f.cap;
-    h.style.transform=`translate(${tip(f).join("px,")}px)`;h.classList.remove("tap");
-    if(f.tap){h.getBoundingClientRect();h.classList.add("tap")}
-    i=(i+1)%l.length;film=setTimeout(next,f.ms);
+  const l=scenes(),d=$("demo");
+  d.innerHTML=`<div id="cap"><p aria-live="polite"></p><button type="button">Nästa ›</button></div><svg viewBox="${picture(l[0]).box}"><g></g><g id="hand">${HAND}</g></svg>`;
+  const [bar,svg]=d.children,[cap,btn]=bar.children,[pic,h]=svg.children;let i=0,busy=false;
+  const show=()=>{
+    const f=l[i],act=f.mid||f.key!=null,end=i===l.length-1;busy=false;
+    pic.innerHTML=picture(f).h;cap.textContent=f.cap;btn.hidden=act;btn.textContent=end?"Se igen":"Nästa ›";$("card").classList.toggle("done",end);
+    h.style.display=act?"":"none";if(act)h.style.transform=`translate(${tip(f).join("px,")}px)`;
+    if(act){svg.setAttribute("role","button");svg.tabIndex=0}else{svg.setAttribute("role","img");svg.removeAttribute("tabindex")}
+    svg.setAttribute("aria-label",f.cap);
   };
-  next();
+  const go=()=>{
+    if(busy)return;const f=l[i],n=()=>{i=(i+1)%l.length;show()};
+    if(f.key!=null)chord(cellPc(f.cell),f.seven?[0,4,7,10]:[[0,4,7],[0,3,7],[0,3,6]][Math.floor(f.cell/12)]);
+    if(!f.mid||calm()){if(f.mid)chord(mode==="w"?2:0,mode==="w"?[0,3,7]:undefined);n();return}
+    // Som i spelet: brickorna glittrar tyst en kort stund och stannar sedan
+    busy=true;h.style.display="none";let k=0;
+    const lit=()=>{if(k++===5){chord(mode==="w"?2:0,mode==="w"?[0,3,7]:undefined);n();return}
+      pic.innerHTML=picture({cap:"",tiles:{},keys:{},hub:["",""],lit:Array.from({length:4},()=>Math.floor(Math.random()*36))}).h;film=setTimeout(lit,170)};
+    lit();
+  };
+  btn.onclick=go;svg.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&svg.tabIndex===0){e.preventDefault();go()}};
+  svg.onclick=e=>{
+    const f=l[i];if(busy||!f.mid&&f.key==null)return;
+    const m=svg.getScreenCTM(),x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;   // var i bilden trycket hamnade
+    const black=f.key!=null&&KEYX[f.key]%1,near=f.mid?Math.hypot(x-180,y-180)<Math.max(76,30/m.a):y>325&&Math.abs(x-27-(KEYX[f.key]+.5)*306/7)<Math.max(black?26:30,20/m.a);
+    if(near){go();return}
+    cap.textContent=f.mid?"Tryck i mitten, där fingret pekar":`Tryck på ${PCN[f.key]}, där fingret pekar`;
+    h.classList.remove("tap");h.getBoundingClientRect();h.classList.add("tap");
+  };
+  show();
 }
 // Två delar: nivåns förklaring, och vad siffrorna betyder med alla tonarters ackord
 function tab(n){
