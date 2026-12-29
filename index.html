@@ -721,7 +721,7 @@ function start(){
   if(!seen[runKey()]&&!(daily&&daily.test))sheet(true);
 }
 /* dagens övning: tio frågor som spelet väljer */
-const DAYTEXT=["Svaret på tio korta frågor. Spelet väljer dem: mest det som var svårt och nytt, och alltid något du redan kan.","V ligger ett steg medurs och IV ett steg moturs. När något nytt kommer får du en ledtråd.","Lite varje dag fastnar bättre än mycket på en gång."];
+const DAYTEXT=["Svaret på tio korta frågor. Spelet väljer dem: mest det som var svårt och nytt, och ibland något du är säker på. Gör du bara Dagens övning kommer du till slut igenom hela spelet.","V ligger ett steg medurs och IV ett steg moturs. När något nytt kommer får du en ledtråd.","Lite varje dag fastnar bättre än mycket på en gång."];
 const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 let day={days:{},open:null,ms:0}; // days: datum -> antal frågor, open: påbörjad övning, ms: tid för tio frågor senast
 try{const o=JSON.parse(localStorage.getItem("key-roulette_dag"));if(o&&o.days)day={days:o.days,open:o.open||null,ms:+o.ms||0}}catch(e){}
@@ -738,47 +738,56 @@ if(!recent){ // svar från tiden före räkningen: de två senaste för varje ac
 }
 // 0 till 1. Få svar ger låg siffra, så en nivå räknas som bra först när den har gått bra flera gånger.
 const strong=i=>recent[i].reduce((a,g)=>a+(g?g===1?.5:0:1),0)/Math.max(8,recent[i].length);
-function recall(t,g,n=1){const i=areaOf(t);if(i<0)return;   // Jazz och blues är inte med i Dagens övning än
+function recall(t,g,n=1){const i=areaOf(t);if(i<0)return;   // Jazz och blues och progressioner räknas bara med det gröna
   recent[i]=[...recent[i],...Array(n).fill(g)].slice(-12);put("key-roulette_niva",recent)}
 /* Läget för ett ackord, samma tre grupper som i summeringen: 0 säker, 1 tänker, 2 osäker, -1 inte provat */
 const stand=k=>{const v=it(k);return !v.t&&!v.h?-1:/0$/.test(v.h)||unsure(k)?2:last(k)?last(k)<TIME.know?0:1:sits(k)?0:1},secure=k=>stand(k)===0;
 const MIX={hard:4,safe:2,news:2}; // av tio frågor: högst fyra som var svåra, och två trygga för variation. Resten är på väg eller nytt.
+/* Vägen genom spelet, i samma ordning som kattens steg. En ny sak i taget. Den som bara gör Dagens övning kommer till slut igenom allt. */
+const PATH=["54","23m","d","bca","e","fg","hi","xyz","ABCDE"],stageOf=t=>PATH.findIndex(l=>l.includes(t));
+// Progressioner: när grannarna i dur och moll sitter, en i taget tills alla är spelade utan fel. Sedan ibland som repetition.
+function dayProg(green){
+  if(green[0]<GOOD||green[1]<GOOD)return null;
+  const l=PROG.filter(x=>/^5/.test(x[0])),left=l.filter(x=>!clean[x[0]]);
+  if(!left.length&&Math.random()>.3)return null;
+  const x=left[0]||shuffle(l)[0],m=asks(x[2]),ok=k=>[...m].filter(t=>stand(k+":"+t)===0).length,ks=shuffle([...ALL]).sort((a,b)=>ok(b)-ok(a)).slice(0,5);
+  return [shuffle(ks)[0],m,"",x[0]];
+}
 function planDay(){
-  // En fråga är [spalt, läge, ackordtyp]. Varje fråga har ett svar, så att tio frågor alltid ger tio svar.
-  const q=(k,t)=>[k,SEC[t]?"s":ROLE[t]?"w":t,t],keys=([,,t],k)=>[k+":"+t];
-  const stages=["54","23m","d","xyz","ABCDE"].map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t))));
-  const of=x=>keys(x,x[0]);
-  const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()];
-  const tried=x=>of(x).some(i=>it(i).t),time=x=>Math.min(...of(x).map(i=>it(i).t));
-  const is=(n,l=all)=>l.filter(x=>stand(of(x)[0])===n),near=x=>Math.min(3,...of(x).map(streak));
+  // En fråga är [spalt, läge, ackordtyp]. Tio svar sammanlagt. En progression är [spalt, ackorden, "", id] och ger ett svar per ackord.
+  const q=(k,t)=>[k,SEC[t]?"s":ROLE[t]?"w":t,t],id=x=>x[0]+":"+x[2];
+  const stages=PATH.map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t)))),all=stages.flat();
+  const tried=x=>known(id(x)),time=x=>it(id(x)).t,is=n=>all.filter(x=>stand(id(x))===n),near=x=>Math.min(3,streak(id(x)));
   const learn=shuffle(is(1)).sort((a,b)=>near(b)-near(a)),old=is(0).sort((a,b)=>time(a)-time(b));
-  const hard=shuffle(is(2,stages.flat())).sort((a,b)=>time(b)-time(a)); // de senaste först
-  // Nytt: först resten av den lägsta påbörjade nivån, lätta tonarter före svåra
+  const hard=shuffle(is(2)).sort((a,b)=>time(b)-time(a)); // de senaste först
+  const green=stages.map(st=>st.filter(x=>top2(id(x))===2).length/st.length);
+  const good=i=>{const a=areaOf(PATH[i][0]);return a>=0&&strong(a)>=GOOD};   // gick bra på sistone, till exempel i starttestet
+  const row=dayProg(green),max=10-(row?row[1].length:0);
+  // Nytt: lätta tonarter före svåra
   const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x))).sort((a,b)=>easy(a)-easy(b));
-  const out=[],add=(l,n)=>{for(const x of l){if(n<=0||out.length>=10)break;if(!out.some(y=>String(y)===String(x))){out.push(x);n--}}};
-  // Hur frågorna delas: nivån man är på får flest. Ju bättre den går, desto fler från nästa. Det som redan går bra repeteras lite.
-  const S5=stages.map((_,i)=>strong(i)),now=S5.findIndex(v=>v<GOOD),share=stages.map(()=>0);
-  if(now<0)share.fill(2);
-  else{const next=now<4&&S5[now]>=.4?Math.round(5*S5[now]):0;share[now]=10-next;if(next)share[now+1]=next}
-  // Svårt från en nivå långt fram tar en plats, så att det inte blir för tungt
-  const far=x=>now>=0&&areaOf(x[2])>now+1;
+  const out=[],add=(l,n)=>{for(const x of l){if(n<=0||out.length>=max)break;if(!out.some(y=>String(y)===String(x))){out.push(x);n--}}};
+  // Delen man är på får flest frågor. När hälften är grönt börjar nästa del komma in, och tidigare om det har gått bra på sistone.
+  const now=green.findIndex(v=>v<GOOD),share=stages.map(()=>0);let next=-1;
+  if(now>=0){next=green.findIndex((v,i)=>i>now&&v<GOOD);const n=next<0?0:good(now)?4:green[now]>=.5?3:0;share[now]=10-n;if(n)share[next]=n}
+  // Svårt från en del långt fram tar en plats, så att det inte blir för tungt
+  const far=x=>now>=0&&stageOf(x[2])>Math.max(now+1,next);
   add(hard.filter(x=>!far(x)),MIX.hard);if(out.length<MIX.hard)add(hard.filter(far),1);
   add(old,MIX.safe);
-  add([...(now<0?[]:fresh(stages[now])),...shuffle(stages.flatMap(fresh))],MIX.news);   // alltid något som inte är provat, så länge det finns
-  share.forEach((n,i)=>{share[i]=Math.max(0,n-out.filter(x=>stages[i].some(y=>String(y)===String(x))).length)});
+  add(stages.slice(0,now<0?stages.length:now+1).flatMap(fresh),MIX.news);   // alltid något nytt, och först det som blev kvar längre bak
+  share.forEach((n,i)=>{share[i]=Math.max(0,n-out.filter(x=>stageOf(x[2])===i).length)});
   // Gick mycket fel blir det färre nya, så att det svåra hinner sätta sig
   const many=hard.length>MIX.hard,news=(l,n)=>add(l,many?Math.min(n,4-out.filter(x=>!tried(x)).length):n);
-  stages.forEach((st,i)=>{const have=l=>l.filter(x=>st.some(y=>String(y)===String(x))),n=share[i],a=have(learn),before=out.length;
+  stages.forEach((st,i)=>{const n=share[i],before=out.length,a=learn.filter(x=>stageOf(x[2])===i);
     if(!n)return;add(a,Math.ceil(n*.6));const left=()=>n-(out.length-before);news(fresh(st),left());add(a,left())});
-  add(learn,10);if(many)add(hard,10);add(fresh(stages[Math.max(0,now)]),10);if(now>=0&&now<4)add(fresh(stages[now+1]),10);add(old,10);add(hard,10);add(shuffle([...stages[0]]),10);
+  add(learn,10);if(many)add(hard,10);add(stages.flatMap(fresh),10);add(old,10);add(hard,10);
   // Samma tonart helst inte två gånger i rad
-  const l=shuffle(out);for(let i=1;i<l.length;i++)if(l[i][0]===l[i-1][0]){const j=l.findIndex((x,n)=>n>i&&x[0]!==l[i-1][0]);if(j>0)[l[i],l[j]]=[l[j],l[i]]}
+  const l=shuffle(row?[...out,row]:out);for(let i=1;i<l.length;i++)if(l[i][0]===l[i-1][0]){const j=l.findIndex((x,n)=>n>i&&x[0]!==l[i-1][0]);if(j>0)[l[i],l[j]]=[l[j],l[i]]}
   return l;
 }
 let month=false; // visar trettio dagar i stället för sju
 function showDay(){
   const n=day.days[today()]||0,o=day.open&&day.open.date===today()?day.open:null,min=day.ms?Math.max(1,Math.round(day.ms/6e4)):5;
-  $("todayp").textContent=o?`Du är mitt i: ${o.n-o.n0} av ${o.plan.length-o.n0} frågor klara.`:n?`✓ Klar för i dag, ${n} frågor. Kör gärna 10 till, spelet väljer vad du behöver.`:`10 frågor, ca ${min} min. Spelet väljer det du behöver träna på.`;
+  $("todayp").textContent=o?`Du är mitt i: ${o.done||0} av ${weight(o.plan.slice(o.n0))} frågor klara.`:n?`✓ Klar för i dag, ${n} frågor. Kör gärna 10 till, spelet väljer vad du behöver.`:`10 frågor, ca ${min} min. Spelet väljer det du behöver träna på.`;
   $("day").textContent=o?"Fortsätt":n?"10 till":"Starta";
   // En dag man inte har övat är bara tom. Inget bryts och inget försvinner.
   const back=i=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);return d},W=["S","M","T","O","T","F","L"],FULL=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
@@ -795,13 +804,13 @@ $("day").onclick=()=>{
   daily=o||{date:today(),plan:planDay(),n:0,right:0,ms:0,n0:0,log:[]};
   // En påbörjad övning räknar bara svar som finns i loggen: halva frågor stryks, och svar från en äldre version räknas inte in i omgången
   daily.log=(daily.log||[]).slice(0,daily.done||0);daily.n0=daily.n-(daily.done?daily.q||0:0);
-  level=-1;sel=ALL;[,mode]=daily.plan[daily.n];start();
+  level=-1;sel=ALL;dayRow=false;[,mode]=daily.plan[daily.n];start();
 };
 function dayStep(what){
   daily.n++;daily.q=daily.n-daily.n0;daily.done=daily.log.length;if(!daily.bad)daily.right++;
   daily.ms+=Math.min(6e4,Date.now()-daily.t0);
   if(daily.test){easier();return}
-  if(daily.n>=daily.plan.length){day.open=null;day.days[daily.date]=(day.days[daily.date]||0)+10;day.ms=daily.ms/daily.plan.length*10;
+  if(daily.n>=daily.plan.length){day.open=null;day.days[daily.date]=(day.days[daily.date]||0)+10;day.ms=daily.ms/weight(daily.plan)*10;
     for(const d of Object.keys(day.days).sort().slice(0,-30))delete day.days[d]}
   else day.open=daily;
   saveDay();
@@ -811,8 +820,8 @@ let round={log:[]};
 const fresh10=()=>{if(!daily)round={log:[]}};
 const now10=()=>daily||round;             // log: varje svar i omgången, titel: ny titel som ska stå i summeringen
 const full10=()=>daily?daily.n>=daily.plan.length:round.log.length>=10;
-const size=()=>{if(daily)return daily.plan.length-daily.n0;const g=mode==="r"?11:mode==="w"?3:cadence()?mode.length:1;return Math.ceil(10/g)*g};
-const done10=()=>daily?daily.n-daily.n0:round.log.length;
+const size=()=>{if(daily)return weight(daily.plan.slice(daily.n0));const g=mode==="r"?11:mode==="w"?3:cadence()?mode.length:1;return Math.ceil(10/g)*g};
+const done10=()=>daily?daily.log.length:round.log.length;
 // Omgångens tre grupper: 0 säker, 1 tänker, 2 osäker. Utan mätt tid (Stöd, paus, ledtråd) blir ett rätt svar gult.
 const grade=(good,ms)=>!good||ms>TIME.unsure?2:ms&&ms<TIME.know?0:1;
 const GROUPS=[["sit","Säker"],["way","Tänker"],["bad","Osäker"]];
@@ -826,7 +835,7 @@ const spaced=n=>String(n).replace(/\B(?=(\d{3})+$)/g,"\u00a0");
 // I Dagens övning säger rutan vad som händer med ackorden härnäst. Texterna följer planDay.
 const LATER=["kommer mer sällan","kommer tillbaka snart","fortsätter vi med"];
 function ahead(){
-  const n=[0,0,0,0];for(const [k,,t] of planDay())n[stand(k+":"+t)+1]++;
+  const n=[0,0,0,0];for(const [k,m,t,p] of planDay())for(const c of p?m:[t])n[stand(k+":"+c)+1]++;
   const l=[[n[3],n[3]===1?"osäker":"osäkra"],[n[2],"där du tänker"],[n[1],n[1]===1?"säker":"säkra"],[n[0],n[0]===1?"ny":"nya"]].filter(x=>x[0]).map(x=>x.join(" "));
   return `<b>Nästa övning</b><br>${l.length>1?l.slice(0,-1).join(", ")+" och "+l.at(-1):l[0]}`;
 }
@@ -867,7 +876,7 @@ function testBox(){
   $("cheerme").innerHTML=cat(rank());$("cheerh").textContent=`${right} av 10 rätt`;
   $("cheert").innerHTML=`<p>${ms?`Oftast ${secs(ms)} per rätt svar`:"Nu vet du var du börjar"}${prev?`<br>Förra gången: ${prev.right} av 10${prev.ms?`, ${secs(prev.ms)}`:""}`:""}</p>`
     +rows.map(x=>`<div class="area"><i class="mark ${["sit","way","bad"][x.g]||""}"></i><span>${LEVELS[AREAS[x.i][0]][1]}</span><small>${x.l?`${x.n} av ${x.l} rätt${x.m?` · ${secs(x.m)}`:""}`:"inte testad"}</small></div>`).join("")
-    +`<p style="margin-top:14px">Börja med <b>${LEVELS[go][1]}</b>${/\?$/.test(LEVELS[go][1])?"":"."}<br>${why}</p><p class="over">Tio frågor är en fingervisning. Dagens övning börjar också härifrån.</p>`;
+    +`<p style="margin-top:14px">Börja med <b>${LEVELS[go][1]}</b>${/\?$/.test(LEVELS[go][1])?"":"."}<br>${why}</p><p class="over">Tio frågor är en fingervisning. Dagens övning tar hänsyn till resultatet.</p>`;
   $("more").textContent="Till menyn";$("onward").textContent="Börja där";
   $("cheer").hidden=false;$("cheert").scrollTop=0;$("onward").focus({preventScroll:true});
 }
@@ -1047,7 +1056,9 @@ $("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck i
 
 /* spelet */
 let was=false,land=-1,queue=[],spins=0,won=false,asked=[];
-const cadence=()=>follow()&&!daily;    // bara Progressioner har flera ackord på samma tonart
+let dayRow=false;   // Dagens övning spelar just nu en hel progression
+const cadence=()=>daily?dayRow:follow();    // flera ackord på samma tonart
+const weight=l=>l.reduce((a,x)=>a+(x[3]?x[1].length:1),0);   // antal svar i en plan. En progression räknas som ett svar per ackord
 /* rätt i rad och figuren */
 let run5={now:0,best:0,top:0,map:0,rank:0,krav:0}; // rätt i rad nu, rekord, titeln som är nådd. top och map är från de gamla kraven
 try{const o=JSON.parse(localStorage.getItem("key-roulette_rad"));if(o)for(const k in run5)run5[k]=Math.max(0,+o[k]||0)}catch(e){}
@@ -1205,7 +1216,7 @@ function spin(){
   quiet();
   if(box){showBox();return}
   if(daily&&daily.n>=daily.plan.length){roundBox();return}
-  if(daily)[,mode]=daily.plan[daily.n];
+  if(daily){const x=daily.plan[daily.n];mode=x[1];dayRow=!!x[3];if(dayRow)prog=PROG.findIndex(p=>p[0]===x[3])}
   land=daily?daily.plan[daily.n][0]:pick();daily&&(daily.bad=false,daily.t0=Date.now());phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
   $("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
   if(calm()){stop();return}
@@ -1286,7 +1297,7 @@ function answer(p,sort){
   const up=level>=0&&!follow()&&after(level),done=!daily&&!won&&!was&&allDone();won=won||done;
   $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} finns i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
-  if(level===5&&!daily&&round.log.slice(-asked.length).every(a=>a.good)){clean[PROG[prog][0]]=1;put("key-roulette_foljd",clean)}
+  if(cadence()&&/^5/.test(PROG[prog][0])&&now10().log.slice(-asked.length).every(a=>a.good)){clean[PROG[prog][0]]=1;put("key-roulette_foljd",clean)}
   if(daily)dayStep(party);else played(round.log.slice(-asked.length).every(a=>a.good));
   idle((done?msg.split("<br>")[0]:msg)+(party==="titel"?`<br><b>Nu är du ${RANKS[rank()][0]}!</b>`:"")+(done?`<br><b>${level<0?"Nu är du säker på allt du valt!":follow()?`Nu är du säker på ${PROG[prog][1]}!`:`Nu är du säker på nivå ${nr(level)}!${up?` Prova nivå ${nr(level)+1}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
   // Summeringen kommer när man hunnit läsa svaret, eller när följden har spelats klart. Ett tryck i mitten visar den direkt.
