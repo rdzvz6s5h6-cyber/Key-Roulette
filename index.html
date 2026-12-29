@@ -60,7 +60,7 @@ header{display:flex;gap:8px;align-items:center}
 #card.show #tabs,#card.show #more0{display:none}#card.show{padding-bottom:18px}
 #card .go{width:100%;min-height:52px;margin-top:18px}
 #listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
-#ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:190px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .play{height:100vh;height:var(--vh,100dvh)}
 .home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
@@ -99,8 +99,10 @@ header{display:flex;gap:8px;align-items:center}
 #progs{display:grid;gap:8px}#progs .st{color:var(--ink);font-weight:600;font-size:15px}
 #bars{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px}#bars div{min-width:0;padding:4px 0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--dim);font-size:13px;font-weight:600;border:1.5px solid transparent;white-space:nowrap}#bars div{position:relative}#bars div::before{content:"";position:absolute;left:-4px;top:15%;height:70%;width:1px;background:var(--edge)}
 #bars b{font-size:16px;color:var(--ink);min-height:1.2em}#bars .q{border-color:var(--ink)}#bars .ok b{color:var(--ok)}#bars .bad b{color:var(--bad)}#bars .land b{color:var(--key)}#bars .now{background:var(--track)}
-#bars.long div{flex-direction:row;gap:6px;padding:2px 0}#bars.long b{font-size:15px}.play.bar #ring{min-height:172px}
-#fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
+#bars.long div{flex-direction:row;gap:6px;padding:2px 0}#bars.long b{font-size:15px}.play.bar #ring{min-height:110px}
+/* i och Stöd står i hörnen under cirkeln, där rundningen lämnar plats. Texten får hela bredden under dem. */
+#fb #info,#fb #help{position:absolute;bottom:calc(100% + 1px);margin:0}#fb #info{left:0;width:44px;min-height:44px;border-radius:22px;font-size:22px}#fb #info::after{content:none}#fb #help{right:0;padding:0 11px}
+#fb{position:relative;flex-shrink:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
 .pts table{width:100%;table-layout:fixed;border-spacing:3px;margin:0 -3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .pts th{font-weight:600;color:var(--dim);padding:2px 0}.pts tbody th{color:var(--ink);font-size:17px}.pts th:first-child{width:32px;text-align:left}
@@ -153,10 +155,9 @@ details p{margin:0 0 12px}
 
   <header class="p">
     <button class="chip back" id="home" type="button">Meny</button>
-    <button class="chip" id="help" type="button" aria-pressed="false">Stöd</button>
     <button class="chip" id="snd" type="button" role="switch" aria-checked="true">Ljud<i></i></button>
   </header>
-  <div id="score" class="p"><span id="nth"></span><button class="chip small" id="info" type="button" aria-label="Förklaring">i</button><span id="now"></span></div>
+  <div id="score" class="p"><span id="nth"></span><span id="now"></span></div>
   <div id="rad" class="p" role="img"></div>
   <div id="bars" class="p" role="img" hidden></div>
   <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
@@ -180,6 +181,7 @@ details p{margin:0 0 12px}
     <p>Börja var du vill, alla nivåer är öppna. Siffran till höger och stapeln visar hur många av nivåns svar som sitter. Under står dina rätt och fel på just den nivån.</p>
     <p><b>XP:</b> ett rätt svar på under tre sekunder ger 10 XP, ett långsammare ger 5 och ett fel ger 0. XP minskar aldrig. Figurens titel följer hur många ackord som sitter, inte XP.</p>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
+    <p><b>Kvarteret:</b> tänk varje spalt som ett hus. I är hemma, IV och V bor i husen bredvid. vi bor hemma hos I, ii hos IV och iii hos V. vii° bor längst in hos I och vill alltid hem till I.</p>
     <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Tonartens sju ackord ligger intill varandra: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
     <p>Tryck i mitten av cirkeln. Brickorna lyser upp en stund och stannar på en tonart. Den behåller sin färg, brickan du ska gissa glittrar och visar steget, till exempel V?, och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. Tryck på en bricka med namn för att höra ackordet.</p>
     <p><b>Egen övning:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Du får ett ackord per tonart, i din ordning. Varvet går hela cirkeln runt.</p>
@@ -192,7 +194,7 @@ details p{margin:0 0 12px}
     <button class="chip" id="reset" type="button">Nollställ framsteg</button>
   </details>
 
-  <div id="fb" class="p" role="status"><span id="fbt"></span></div>
+  <div id="fb" class="p"><button class="chip small" id="info" type="button" aria-label="Förklaring">i</button><span id="fbt" role="status"></span><button class="chip" id="help" type="button" aria-pressed="false">Stöd</button></div>
   <div id="deck" class="p">
     <div id="piano" role="group" aria-label="Svara på pianot"></div>
   </div>
@@ -260,17 +262,19 @@ const SEC={A:["2",3],B:["3",5],C:["4",0],D:["5",2],E:["m",4]};
 // Nivå 5 frågar baklänges: mollackordet i spalt k är vi i k, iii i tonarten före och ii i tonarten efter
 const ROLE={x:["2",1],y:["3",-1],z:["m",0]};const TOKEY={x:"ett steg medurs",y:"ett steg moturs",z:"rakt utanför mollackordet"};Object.assign(DEG,{x:"som ii",y:"som iii",z:"som vi"});
 const ackord="4523md",expand=m=>[...m.replace("s","ABCDE").replace("w","xyz")];
-const LEVELS=[
-  ["54","Grannarna","Hitta IV och V, ackorden närmast grundackordet.",["IV och V, de två ackorden närmast grundackordet.", "V ligger ett steg medurs och IV ett steg moturs. I C är V alltså G och IV är F.", "I, IV och V räcker för en vanlig tolvtaktersblues. Hittar du dem i alla tonarter kan du spela den var som helst."]],
-  ["r","Hela varvet","Lär dig alla tolv tonarter i ordning.",["Nästa ton i cirkeln, tills hela varvet är fullt.", "Varje steg medurs är V i tonen före: C, G, D och så vidare.", "Åt andra hållet får du rörelsen i många jazzlåtar: varje ackord är dominant till nästa, som D, G, C."]],
-  ["m","Mollsläktingen","Hitta vi, mollackordet med samma skala som durtonarten.",["vi, mollackordet med samma skala som durtonarten.", "Det ligger rakt innanför på cirkeln. Under C ligger Am.", "Du kan byta C mot Am för en mörkare klang och fortsätta improvisera med samma toner."]],
-  [ackord,"Hela familjen","Hitta alla ackord som hör till en tonart.",["Ett av de sex ackord som hör ihop med grundackordet.", "IV och V ligger på var sin sida. I mollringen innanför ligger ii, vi och iii. Innerst ligger vii°.", "De flesta enkla låtar håller sig mest i familjen. Kan du den blir det lättare att hitta ackorden på gehör."]],
+const LEVELS=[ // 7 och 8 ligger sist, eftersom platsen är nyckeln för sparat
+  ["54","Durgrannarna","Hitta IV och V, durackorden i husen bredvid.",["IV och V, de två durackorden närmast grundackordet I.", "Tänk att varje spalt på cirkeln är ett hus. I är hemma. V bor ett steg medurs och IV ett steg moturs. I C är V alltså G och IV är F.", "I, IV och V räcker för en vanlig tolvtaktersblues. Hittar du dem i alla tonarter kan du spela den var som helst."]],
+  ,   // plats 1 och 2 är tomma: nivåerna Hela varvet och Mollsläktingen är borttagna
+  ,
+  [ackord,"Hela kvarteret","Hitta alla ackord som hör till en tonart.",["Ett av de sex ackord som hör ihop med I. Tillsammans är de tonartens sju ackord.", "Durgrannarna IV och V bor på var sin sida. Mollgrannarna ii, vi och iii bor innanför. vii° bor längst in hemma hos I.", "De flesta enkla låtar håller sig mest till de här ackorden. Kan du dem blir det lättare att hitta ackorden på gehör."]],
   ["w","Var hör ackordet hemma?","Få ett mollackord och hitta dess tre durtonarter.",["Tonarten där ett mollackord hör hemma. Först där det är ii, sedan där det är iii och sist där det är vi.", "Dm är ii i C, ett steg medurs från Dm. Det är iii i B♭, ett steg moturs, och vi i F, rakt utanför.", "Ackordet blir en dörr mellan tonarter. Via Am kan du gå från C till F eller G."]],
   ["4523m","Progressioner","De vanligaste ackordföljderna, i alla tonarter."],
   ["s","Secondary dominant","Hitta dominanten till ett annat ackord i tonarten.",["Dominanten till ett annat ackord än grundackordet. V/ii betyder V till ii.", "Hitta först målet, gå sedan ett steg medurs. V/ii i C: ii är Dm, och ett steg medurs från D ligger A. Svaret är A7.", "A7 drar mot Dm. Spela den precis före målet, så känns nästa ackord väntat och musiken får rörelse."]],
+  ["23m","Mollgrannarna","Hitta ii, iii och vi, tonartens tre mollackord.",["ii, iii och vi, de tre mollackorden i tonarten.", "De bor i mollringen. vi bor i samma hus som I, ii i samma hus som IV och iii i samma hus som V. I C är det Am, Dm och Em.", "Mollgrannen delar två av tre toner med durackordet i samma hus. Byt F mot Dm eller C mot Am, så låter det mörkare men passar fortfarande."]],
+  ["d","Knasgrannen","Hitta vii°, det oroliga ackordet längst in.",["vii°, tonartens enda dimackord.", "Det bor längst in i samma hus som I. I C är det B°.", "Det är spänt och vill hem till I. Det påminner om V, eftersom B° är de tre översta tonerna i G7. Lyssna på B° och sedan C, så hör du hur spänningen släpper."]],
 ];
 // Ordningen på framsidan. Platsen i LEVELS är fast, eftersom sparade framsteg hör till den.
-const ORDER=[0,5,1,2,3,4,6],nr=l=>ORDER.indexOf(l)+1,after=l=>LEVELS[ORDER[nr(l)]];
+const ORDER=[0,7,5,8,3,4,6],nr=l=>ORDER.indexOf(l)+1,after=l=>LEVELS[ORDER[nr(l)]];
 // Progressionerna: namn, takterna (1 = I), låt som använder den, varför. Första fältet är nyckeln för sparat.
 const PROG=[
   ["5a","Den enkla kadensen","1451","","Den börjar och slutar hemma. Med bara tre ackord kan du kompa många visor och rocklåtar."],
@@ -449,6 +453,10 @@ function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","mis
 /* ljud */
 // Höjden som faktiskt syns, utan webbläsarens fält
 const fit=()=>{if(!window.visualViewport||visualViewport.scale<1.01)document.documentElement.style.setProperty("--vh",innerHeight+"px")};
+// Liggande finns ingen plats under cirkeln: då står Stöd i översta raden och i mellan omgång och poäng
+const wide=matchMedia("(orientation:landscape) and (max-height:520px)");
+const place=()=>{if(wide.matches){$("snd").before($("help"));$("now").before($("info"))}else{$("fb").prepend($("info"));$("fb").append($("help"))}};
+place();wide.addEventListener("change",place);
 fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300));if(window.visualViewport)visualViewport.addEventListener("resize",fit);
 let ctx=null,sound=true;
 try{sound=localStorage.getItem("key-roulette_ljud")!=="av"}catch(e){}
@@ -624,7 +632,8 @@ function dayMore(){daily.plan=daily.plan.concat(planDay(daily.plan));daily.titel
 /* informationsrutan */
 let live=[]; // toner från exemplen, så att de kan tystas
 const hush=()=>{for(const o of live)try{o.stop()}catch(e){}live=[]};
-const CADENCE=[["Utan","C – Dm – G7 – C",[[0],[2,1],[7,7],[0]]],["Med A7","C – A7 – Dm – G7 – C",[[0],[9,7],[2,1],[7,7],[0]]]];
+const CADENCE=[["Utan secondary dominant","C – Dm – G7 – C",[[0],[2,1],[7,7],[0]]],["Med secondary dominant","C – A7 – Dm – G7 – C",[[0],[9,7],[2,1],[7,7],[0]]]];
+const HOME=[["Spänt, sedan hemma","B° – C",[[11,6],[0]]]],listens=()=>({6:CADENCE,8:HOME})[level]||[];
 // Egen övning: förklara just de ackord som är valda
 const own=()=>[mode==="r"?"Nästa ton i cirkeln, tills hela varvet är fullt.":"Ackorden du har valt, ett per tonart i din egen ordning.",
   mode==="r"?"Varje steg medurs är V i tonen före.":[...mode].map(t=>t==="s"?"V/x: hitta målet och gå ett steg medurs.":`${DEG[t]} ligger ${WHERE[t]}.`).join(" "),
@@ -634,7 +643,7 @@ function sheet(first){
   const g=level===5&&PROG[prog],[,name,,t]=g?[,g[1],,[`${steps(g[2]).length>30?"I, IV och V på tolv takter":steps(g[2])}. Ljuset stannar på I, och du fyller i resten i ordning.`,`${[...mode].map(t=>`${DEG[t]} ligger ${WHERE[t]}.`).join(" ")}`,g[4]]]:LEVELS[level]||[,daily?"Dagens övning":"Egen övning",,daily?DAYTEXT:own()];
   $("sheeth").textContent=name;["what","how2","why"].forEach((id,i)=>{$(id).textContent=t[i]});
   $("names").hidden=level!==0;
-  $("listen").innerHTML=level===6?CADENCE.map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a==="Utan"?"Utan secondary dominant":"Med secondary dominant"}</small></button>`).join(""):g?`<button type="button" data-c="0">▶ Lyssna<small>Så låter den i C-dur</small></button>`:"";$("card").style.setProperty("--ex",$("listen").children.length*58+"px");
+  $("listen").innerHTML=listens().length?listens().map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a}</small></button>`).join(""):g?`<button type="button" data-c="0">▶ Lyssna<small>Så låter den i C-dur</small></button>`:"";$("card").style.setProperty("--ex",$("listen").children.length*58+"px");
   $("begin").textContent=spins?"Fortsätt":"Börja";$("sheet").hidden=false;tab(0);
   $("sheet").scrollTop=0;$("begin").focus({preventScroll:true});
 }
@@ -738,8 +747,8 @@ $("sheet").onclick=e=>{
   const b=e.target.closest("[data-c]");if(!b){if(e.target===$("sheet")&&spins)closeSheet();return}
   // Exemplet spelas även om ljudet är av, eftersom man själv bad om det
   hush();const on=sound;sound=true;wake();
-  const l=level===5?bars().map(t=>[t==="1"?0:cellPc(cell(0,t)),+/[23m]/.test(t)]):CADENCE[b.dataset.c][2];
-  if(ctx)l.forEach(([p,q],i)=>chord(p,q===7?[0,4,7,10]:q?[0,3,7]:[0,4,7],i*(l.length>5?.65:1.05)));
+  const l=level===5?bars().map(t=>[t==="1"?0:cellPc(cell(0,t)),+/[23m]/.test(t)]):listens()[b.dataset.c][2];
+  if(ctx)l.forEach(([p,q],i)=>chord(p,q===7?[0,4,7,10]:q===6?[0,3,6]:q?[0,3,7]:[0,4,7],i*(l.length>5?.65:1.05)));
   sound=on;
 };
 $("sheet").addEventListener("keydown",e=>{if(e.key==="Escape")away()});
