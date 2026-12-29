@@ -34,7 +34,7 @@ header{display:flex;gap:8px;align-items:center}
 .play{height:100vh;height:var(--vh,100dvh)}
 .home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
-#ring.free{cursor:pointer}
+#hub{pointer-events:none}#ring.free #hub{pointer-events:auto;cursor:pointer}.tile.ljud{cursor:pointer}
 .tile.tap{cursor:pointer}
 .tile.new text{transform-box:fill-box;transform-origin:center;animation:flip .3s}
 @keyframes flip{from{transform:scale(.05,1)}}
@@ -136,7 +136,7 @@ details p{margin:0 0 12px}
     <p>Börja var du vill, alla nivåer är öppna. Siffran till höger visar hur många av nivåns svar som sitter.</p>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
     <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Tonartens sju ackord ligger intill varandra: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
-    <p>Tryck på cirkeln. Brickorna lyser upp en stund och stannar på en tonart. Den behåller sin färg, brickan du ska gissa glittrar och visar steget, till exempel V?, och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. </p>
+    <p>Tryck i mitten av cirkeln. Brickorna lyser upp en stund och stannar på en tonart. Den behåller sin färg, brickan du ska gissa glittrar och visar steget, till exempel V?, och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. Tryck på en bricka med namn för att höra ackordet.</p>
     <p><b>Egen övning:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Du får ett ackord per tonart, i din ordning. Varvet går hela cirkeln runt.</p>
     <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
     <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och markerar det.</p>
@@ -233,7 +233,7 @@ $("ring").innerHTML=`<defs><radialGradient id="w"><stop stop-color="#fff" stop-o
 <radialGradient id="b"><stop stop-color="#1b2a55" stop-opacity=".2"/><stop offset="1" stop-color="#1b2a55" stop-opacity="0"/></radialGradient><clipPath id="disc"><circle cx="180" cy="180" r="148"/></clipPath></defs>
 <g id="tiles"></g>
 <g id="wash" clip-path="url(#disc)" pointer-events="none">${WASH.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${c})"/>`).join("")}</g>
-<g pointer-events="none"><circle cx="180" cy="180" r="48" fill="#11151f"/>
+<g id="hub"><circle cx="180" cy="180" r="48" fill="#11151f"/>
 <text id="mid" x="180" y="182" font-size="31" fill="#fff"></text><text id="mid2" x="180" y="207" font-size="20" fill="#ffcf96"></text></g>`;
 let timer=0;
 let label7={}; // namn på brickor som bara gäller den här tonarten
@@ -276,7 +276,7 @@ function tiles(){
     const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, ${["dur","moll","dim"][ring]}, klockan ${k||12}`;
     // På framsidan är varje spalt en knapp. Bara durbrickan läses upp.
     const role=home&&ring?'aria-hidden="true"':tap?'role="button" tabindex="0"':'role="img"';
-    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${landing&&(on||m!=="land")?" fade":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="#11151f" stroke-width="2" stroke-linejoin="round"/>${wait?`<path d="${arc(k,r1+2.5,r2-2.5,1.6)}" fill="none" stroke="#94a1be" stroke-width="1.5" stroke-linejoin="round"/>`:""}${phase==="roll"?`<path class="lit" d="${arc(k,r1,r2,.3)}" fill="${tint(k,ring,true)}" stroke="#11151f" stroke-width="2" opacity="0"/>`:""}${on?sparks(k,r1,r2):""}${!ring&&learned(k)&&home?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"&&(mode!=="r"||c!==base())?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${+(fs*small).toFixed(1)}" fill="${home||on||m&&m!=="aim"?"#161b28":"#c5cee2"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
+    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${!home&&!!m&&!on?" ljud":""}${landing&&(on||m!=="land")?" fade":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="#11151f" stroke-width="2" stroke-linejoin="round"/>${wait?`<path d="${arc(k,r1+2.5,r2-2.5,1.6)}" fill="none" stroke="#94a1be" stroke-width="1.5" stroke-linejoin="round"/>`:""}${phase==="roll"?`<path class="lit" d="${arc(k,r1,r2,.3)}" fill="${tint(k,ring,true)}" stroke="#11151f" stroke-width="2" opacity="0"/>`:""}${on?sparks(k,r1,r2):""}${!ring&&learned(k)&&home?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"&&(mode!=="r"||c!==base())?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${+(fs*small).toFixed(1)}" fill="${home||on||m&&m!=="aim"?"#161b28":"#c5cee2"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
   }
   if(help&&mode!=="w")h+=frame(b);
   $("tiles").innerHTML=h;
@@ -322,11 +322,16 @@ const low=p=>60+(p>6?p-12:p);
 // Ackordet rullas lätt nedifrån. Rätt svar får grundtonen en oktav upp som avslut.
 function chord(p,notes=[0,4,7],at=0,happy=false){
   if(!sound||!ctx)return;
-  notes.forEach((i,n)=>note(low(p)+i,at+n*.06));
-  if(happy)note(low(p)+12,at+notes.length*.06+.08,.12,1.9);
+  notes.forEach((i,n)=>note(low(p)+i,at+n*.09));
+  if(happy)note(low(p)+12,at+notes.length*.09+.08,.12,1.9);
 }
-// Fel: två dova toner nedåt, sedan rätt ackord så att örat får med sig svaret
-function oops(){if(sound&&ctx){note(52,0,.13,.35);note(50,.13,.13,.45)}}
+// En enda tangent
+function tone(p){if(sound&&ctx)note(60+p,0,.13,1.4)}
+// Brickans eget ackord: ringen avgör om det är dur, moll eller dim
+function tileChord(c){
+  if(label7[c])chord(pc(c%12),[0,4,7,10]);
+  else chord(cellPc(c),[[0,4,7],[0,3,7],[0,3,6]][Math.floor(c/12)]);
+}
 // Varje bricka som tänds spelar en ton ur en femtonsskala
 function blip(n){if(sound&&ctx)note(72+[0,2,4,7,9][mod(n)%5],0,.035,.3)}
 $("snd").onclick=()=>{
@@ -392,7 +397,7 @@ function toggle(k){
 $("home").onclick=leave;
 function start(){
   screen="play";spins=0;won=false;counted=false;game={};state={};shown.clear();$("app").className="play";scrollTo(0,0);
-  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Tryck på cirkeln för att börja";
+  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Tryck i mitten av cirkeln för att börja";
   const old=t=>Object.keys(S.items).some(k=>t.includes(k.slice(-1))),tip=LEVELS[level]||(/[45]/.test(mode)&&LEVELS[0]);
   $("intro").hidden=!tip||(level<0?expand(tip[0]).every(old):seen.includes(level));if(tip)$("intro").innerHTML=tip[3];
   idle("");
@@ -425,7 +430,6 @@ function pick(){
 function idle(text,cls){
   phase="spin";queue=[];$("ring").classList.add("free");
   $("ring").setAttribute("tabindex","0");$("piano").classList.add("off");
-  for(const b of $("piano").children)b.disabled=true;
   $("fb").className="p free "+(cls||"");$("fbt").innerHTML=text;
   // Mitten säger alltid vad som händer härnäst
   $("mid").textContent="Tryck";$("mid2").textContent="här";
@@ -467,7 +471,7 @@ function stop(){
   state={[home5()]:"land"};label7={};phase="ask";was=allDone();
   queue=mode==="w"?[..."yzx"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
   asked=queue.map(c=>c.t);
-  $("piano").classList.remove("off");for(const b of $("piano").children)b.disabled=false;
+  $("piano").classList.remove("off");
   // Hjälptexten visas bara tills du svarat på den sortens fråga en gång
   const done=Object.keys(S.items),knows=re=>done.some(k=>re.test(k));
   $("fb").className="p";$("fbt").textContent=mode==="r"?(knows(/r$/)?"":"Tryck på rätt tangent."):mode==="w"?(knows(/[xyz]$/)?"":"Tryck på en av de tre tonarterna."):queue[0].aim!=null&&!knows(/[A-E]$/)?`Hitta dominanten till ${DEG[SEC[queue[0].t][0]]}.`:knows(/./)?"":"Tryck på rätt tangent.";
@@ -482,7 +486,7 @@ function ask(){
   tiles();
 }
 function answer(p){
-  if(phase!=="ask")return;
+  if(phase!=="ask"){tone(p);return}
   // Tonarten man utgår från är inget svar: tangenten spelar bara sitt ackord igen
   if(p===cellPc(base())&&!(mode==="w"?queue:queue.slice(0,1)).some(x=>p===cellPc(x.k))){chord(p,mode==="w"?[0,3,7]:undefined);return}
   const hit=mode==="w"?queue.findIndex(x=>p===pc(x.k)):0,c=queue.splice(Math.max(0,hit),1)[0],good=hit>=0&&p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
@@ -499,8 +503,8 @@ function answer(p){
     ?`V i ${N(KEYS[prev])} är ${c.k===6?"F♯-dur (eller G♭)":N(KEYS[c.k])}.<br>Den kallas dominant${good?"":" och ligger ett steg medurs"}.`
     :mode==="w"?`${MINOR[land]}${chordName(c.k,ROLE[c.t][0])===MINOR[land]?"":` (${chordName(c.k,ROLE[c.t][0])})`} är ${DEG[ROLE[c.t][0]]} i ${N(KEYS[c.k])}.<br>Där kallas den ${NAME[ROLE[c.t][0]]}.`
     :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>${end?`ii–V–I: ${chordName(land,"2")} – ${chordName(land,"5")} – ${KEYS[land]}`:`Den kallas ${NAME[c.t]||"secondary dominant"}${!good&&WHERE[c.t]?` och ligger ${WHERE[c.t]}`:""}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}`}.`);
-  if(!good)oops();
-  chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.45,good);
+  if(!good)tone(p);     // först tonen du tryckte på, sedan rätt ackord
+  chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.55,good);
   // Nivå 6: hela följden spelas när både ii och V är besvarade
   if(end){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
@@ -512,18 +516,16 @@ function answer(p){
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
 $("help").onclick=()=>{support=!support;$("help").setAttribute("aria-pressed",support);tiles()};
 
-/* tryck på cirkeln tänder brickorna. Ett drag fungerar också. */
-const ring=$("ring");let used=false;
-ring.addEventListener("pointerdown",()=>{used=false});
-ring.addEventListener("pointerup",e=>{if(screen==="play"&&phase==="spin"&&e.button<1){used=true;spin()}});
+/* mitten går vidare, brickor med namn spelar sitt ackord */
+const ring=$("ring");
 function tap(e){
-  if(used){used=false;return}
   const g=e.target.closest(".tile");
   if(screen==="home"){if(g){const k=+g.dataset.k%12;toggle(k);if(e.type==="keydown")refocus(`.tile[data-k="${k}"]`)}return}
-  if(phase==="spin"){spin();return}
+  if(phase==="spin"&&(e.type==="keydown"||e.target.closest("#hub"))){spin();return}
+  if(g&&g.classList.contains("ljud")){tileChord(+g.dataset.k);if(!calm())g.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:350})}
 }
 ring.addEventListener("click",tap);
-ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();used=false;tap(e)}});
+ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}});
 
 menu();
 if("serviceWorker" in navigator){
