@@ -1,5 +1,5 @@
 // Sidan hämtas från nätet när den öppnas eller laddas om. Utan nät, eller efter WAIT ms, visas den sparade.
-const CACHE = "key-roulette-33";
+const CACHE = "key-roulette-34";
 const TONES = "key-roulette-ljud-1"; // tonerna byts sällan och behålls mellan versioner. Höj siffran om filerna ändras.
 const WAIT = 2500;
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];

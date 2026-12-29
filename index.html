@@ -15,7 +15,7 @@
    go = huvudknappen, högst en per skärm. tap = allt annat man kan trycka på. on = valt.
    status = framsteg, aldrig en knapp. ink och dim = information, alltid utan ruta.
    ok och bad = rätt och fel. På hjulet är vit glittrande bricka frågan. */
-:root{--go:#ffcf96;--tap:#2b3550;--edge:#4d5b7c;--on:#dde5fb;--status:#8db8ec;--track:#ffffff1f;--ink:#eef0f4;--dim:#b3bccf;--ok:#a3dfbd;--bad:#f4aaa8;--bg:#11151f;--box:#1c2333;--line:#323b50;--dark:#161b28;--font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--go:#ffcf96;--tap:#2b3550;--edge:#4d5b7c;--on:#dde5fb;--status:#8db8ec;--way:#efe07c;--track:#ffffff1f;--ink:#eef0f4;--dim:#b3bccf;--ok:#a3dfbd;--bad:#f4aaa8;--bg:#11151f;--box:#1c2333;--line:#323b50;--dark:#161b28;--font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -44,7 +44,7 @@ header{display:flex;gap:8px;align-items:center}
 #cheer,#hello{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #cheer>div,#hello>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:var(--box);border:1px solid var(--line);text-align:center}
 #cheer{padding:12px 16px}#cheer>div{max-height:100%;padding:16px 18px 18px;display:flex;flex-direction:column}#cheer svg{display:block;margin:0 auto;width:76px;height:76px}#cheert{overflow:auto;min-height:0}
-#cheert .big{font-weight:700;color:var(--status)}#cheert .grp{text-align:left;margin-top:12px;line-height:1.4}#cheert h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:16px}#cheert h3 small{font-weight:500;font-size:13px;color:var(--dim)}#cheert .over{margin-top:12px;font-size:14px;color:var(--dim)}
+#cheert .big{font-weight:700;color:var(--status)}#cheert .grp{text-align:left;margin-top:12px;line-height:1.4}#cheert .grp div{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-left:32px;font-size:15px;white-space:nowrap}#cheert .grp b{white-space:nowrap}#cheert .grp small{line-height:1.25}#cheert .sit+b{color:var(--ok)}#cheert .way+b{color:var(--way)}#cheert .bad+b{color:var(--bad)}#cheert h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:16px}#cheert h3 small{font-weight:500;font-size:13px;color:var(--dim)}#cheert .over{margin-top:12px;font-size:14px;color:var(--dim)}
 .mark{flex:none;width:24px;height:24px;border-radius:7px;font-style:normal;font-weight:700;text-align:center;line-height:22px;font-size:14px;border:1px solid var(--edge);background:var(--tap);color:var(--dark)}#hello svg{display:block;width:min(56%,30vh);margin:0 auto}#hello ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;text-align:left;display:grid;gap:10px}#hello li{counter-increment:s;display:flex;gap:12px;align-items:baseline;line-height:1.35}#hello li::before{content:counter(s);font-weight:700;font-size:20px;color:var(--status);width:14px;flex:none}#cheer h2,#hello h2{margin:4px 0 6px;font-size:26px;line-height:1.2}#hello h2{font-size:24px;margin-top:10px}#hello .go{width:100%;min-height:52px;margin-top:18px}#cheer p,#hello p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}.two{display:flex;gap:10px}.two .go{flex:1;font-size:17px;padding:0 6px}#hello .note{font-size:14px;margin:14px 0 0}#test{min-height:56px;padding-left:14px;margin:6px 0 2px}#app.testing #info,#app.testing #help{visibility:hidden}#cheert .area{display:flex;align-items:center;gap:10px;margin-top:9px;text-align:left}#cheert .area span{flex:1}#cheert .area small{color:var(--dim);font-size:14px;white-space:nowrap}
 #day{width:100%;padding:14px 16px;border-radius:18px;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--go);color:var(--dark)}#day.done em{background:none;color:var(--ink);padding-right:0}#day.done em::after{content:"›";margin-left:8px}
 /* Dra nedåt för att ladda om */
@@ -109,14 +109,14 @@ html{overscroll-behavior-y:none}
 #fb #info,#fb #help{position:absolute;bottom:calc(100% + 1px);margin:0}#fb #info{left:0;width:44px;min-height:44px;border-radius:22px;font-size:22px}#fb #info::after{content:none}#fb #help{right:0;padding:0 11px}
 #fb{position:relative;flex-shrink:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
-/* Kartan: fylld = sitter, blå ton = på väg, tom = inte provad */
+/* Tre lägen överallt: grönt = trygg eller sitter, gult = på väg, rött = träna mer. Gult är citrongult, så att det inte liknar huvudknappen. */
 #map h3{margin:18px 2px 2px;font-size:16px}#map table{width:calc(100% + 8px);margin:0 -4px;table-layout:fixed;border-spacing:4px;font-size:15px}
 #map th{font-weight:600;color:var(--dim);padding:4px 0}#map thead th{position:sticky;top:0;z-index:1;background:var(--bg)}#map tbody th{color:var(--ink);font-size:17px}#map th:first-child{width:38px}#map .mo th:first-child{width:44px}
 #map td{padding:0}#map td button{border:1px solid var(--edge);background:var(--tap);border-radius:9px;color:var(--dark);font-weight:700}#map td button{display:block;width:100%;height:44px;padding:0}
-#map .way,.mark.way{background:#3f5f8c;border-color:#5f88c0;color:var(--ink)}#map .sit,.mark.sit{background:var(--status);border-color:var(--status)}#map .bad,.mark.bad{background:#6d4a5c;border-color:#a37489;color:var(--ink)}
+#map .way,.mark.way{background:var(--way);border-color:var(--way)}#map .sit,.mark.sit{background:var(--ok);border-color:var(--ok)}#map .bad,.mark.bad{background:var(--bad);border-color:var(--bad)}
 #map .way::before,.mark.way::before{content:"•"}#map .sit::before,.mark.sit::before{content:"✓"}#map .bad::before,.mark.bad::before{content:"!"}#map [aria-pressed=true]{outline:3px solid #fff;outline-offset:-1px}
 #key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--dim);margin:8px 2px 0}#key span{display:flex;align-items:center;gap:7px}
-#cell{position:sticky;bottom:8px;z-index:2;min-height:78px;padding:11px 14px;border-radius:14px;background:var(--box);border:1px solid var(--line);box-shadow:0 0 0 8px var(--bg);font-size:15px;line-height:1.4;color:var(--dim);display:flex;flex-direction:column;justify-content:center}#cell b{font-size:18px;color:var(--ink)}#cell em{font-style:normal;font-weight:700;color:var(--status)}#cell .r{color:var(--ok)}#cell .f{color:var(--bad)}
+#cell{position:sticky;bottom:8px;z-index:2;min-height:78px;padding:11px 14px;border-radius:14px;background:var(--box);border:1px solid var(--line);box-shadow:0 0 0 8px var(--bg);font-size:15px;line-height:1.4;color:var(--dim);display:flex;flex-direction:column;justify-content:center}#cell b{font-size:18px;color:var(--ink)}#cell em{font-style:normal;font-weight:700;color:var(--status)}#cell .way{color:var(--way)}#cell .sit{color:var(--ok)}#cell .bad{color:var(--bad)}#cell .r{color:var(--ok)}#cell .f{color:var(--bad)}
 .note a{color:var(--status)}.note{margin:12px 2px 4px;font-size:14px;color:var(--dim)}#reset{align-self:start;margin-bottom:8px}
 #fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
 #deck{margin-top:auto}
@@ -583,7 +583,7 @@ function cellInfo(x){
   const [k,t]=x.split(":"),v=it(x),g=stage(x),l=[...v.ms].sort((a,b)=>a-b),ms=l.length&&(l[l.length>>1]+l[l.length-1>>1])/2;
   let fast=0;while(fast<v.ms.length&&v.ms.at(-1-fast)<TIME.know)fast++;
   const left=Math.max(1,3-Math.min(streak(x),fast));
-  return `<b>${title(+k,t)}</b><span><em>${STAGE[g]}</em>${g?` · <span class="r">${v.r} rätt</span> · <span class="f">${v.f} fel</span>${ms?` · oftast ${(ms/1000).toFixed(1).replace(".",",")} s`:""}`:""}</span>${g==="way"||g==="bad"?`<span>${left===1?"Ett snabbt rätt svar":left===2?"Två snabba rätt i rad":"Tre snabba rätt i rad"} till, så sitter det.</span>`:""}`;
+  return `<b>${title(+k,t)}</b><span><em class="${g}">${STAGE[g]}</em>${g?` · <span class="r">${v.r} rätt</span> · <span class="f">${v.f} fel</span>${ms?` · oftast ${(ms/1000).toFixed(1).replace(".",",")} s`:""}`:""}</span>${g==="way"||g==="bad"?`<span>${left===1?"Ett snabbt rätt svar":left===2?"Två snabba rätt i rad":"Tre snabba rätt i rad"} till, så sitter det.</span>`:""}`;
 }
 $("map").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -675,9 +675,9 @@ if(!recent){ // svar från tiden före räkningen: de två senaste för varje ac
 const strong=i=>recent[i].reduce((a,g)=>a+(g?g===1?.5:0:1),0)/Math.max(8,recent[i].length);
 function recall(t,g,n=1){const i=areaOf(t);recent[i]=[...recent[i],...Array(n).fill(g)].slice(-12);put("key-roulette_niva",recent)}
 function planDay(skip=[]){
-  // En fråga är [spalt, läge, ackordtyp]. Var hör ackordet hemma? har tre svar per fråga och räknas som en.
-  const q=(k,t)=>[k,SEC[t]?"s":t,t],keys=([,,t],k)=>t==="w"?[..."xyz"].map(x=>k+":"+x):[k+":"+t];
-  const stages=["54","23m","d","w","ABCDE"].map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t))));
+  // En fråga är [spalt, läge, ackordtyp]. Varje fråga har ett svar, så att tio frågor alltid ger tio svar.
+  const q=(k,t)=>[k,SEC[t]?"s":ROLE[t]?"w":t,t],keys=([,,t],k)=>[k+":"+t];
+  const stages=["54","23m","d","xyz","ABCDE"].map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t))));
   const seenQ=new Set(skip.map(String)),of=x=>keys(x,x[0]);
   const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()].filter(x=>!seenQ.has(String(x)));
   const tried=x=>of(x).some(i=>it(i).t),known=x=>of(x).every(sits),time=x=>Math.min(...of(x).map(i=>it(i).t));
@@ -707,12 +707,13 @@ function showDay(){
 }
 $("day").onclick=()=>{
   const o=day.open&&day.open.date===today()?day.open:null;
-  daily=o||{date:today(),plan:planDay(),n:0,right:0,ms:0,n0:0,r0:0,log:[]};
-  if(!daily.log){daily.log=[];daily.n0=Math.max(0,daily.plan.length-10);daily.r0=0}
+  daily=o||{date:today(),plan:planDay(),n:0,right:0,ms:0,n0:0,log:[]};
+  // En påbörjad övning räknar bara svar som finns i loggen: halva frågor stryks, och svar från en äldre version räknas inte in i omgången
+  daily.log=(daily.log||[]).slice(0,daily.done||0);daily.n0=daily.n-(daily.done?daily.q||0:0);
   level=-1;sel=ALL;[,mode]=daily.plan[daily.n];start();
 };
 function dayStep(what){
-  daily.n++;if(!daily.bad)daily.right++;
+  daily.n++;daily.q=daily.n-daily.n0;daily.done=daily.log.length;if(!daily.bad)daily.right++;
   daily.ms+=Math.min(6e4,Date.now()-daily.t0);
   if(daily.test){easier();return}
   if(daily.n>=daily.plan.length){day.open=null;day.days[daily.date]=(day.days[daily.date]||0)+10;day.ms=daily.ms/daily.plan.length*10;
@@ -729,14 +730,14 @@ const size=()=>{if(daily)return daily.plan.length-daily.n0;const g=mode==="r"?11
 const done10=()=>daily?daily.n-daily.n0:round.log.length;
 // Omgångens tre grupper: 0 trygg, 1 på väg, 2 träna mer. Utan mätt tid (Stöd, paus, ledtråd) blir ett rätt svar på väg.
 const grade=(good,ms)=>!good||ms>TIME.unsure?2:ms&&ms<TIME.know?0:1;
-const GROUPS=[["sit","Trygg","rätt på under 3 s"],["way","På väg","rätt, men inte lika snabbt"],["bad","Träna mer","fel, eller över 10 s"]];
-const short=x=>{const [k,t]=x.split(":");return (t==="r"?`V i ${KEYS[mod(k-1)]}`:ROLE[t]?`${MINOR[k]} ${DEG[t]}`:`${DEG[t]} i ${KEYS[k]}`).replace(/ /g,"\u00a0")};
+const GROUPS=[["sit","Trygg","rätt och snabbt"],["way","På väg","rätt, men långsammare"],["bad","Träna mer","fel, eller över 10 s"]];
+const short=x=>{const [k,t]=x.split(":");return title(+k,t)};
 const middle=l=>{l=[...l].sort((a,b)=>a-b);return l.length?(l[l.length>>1]+l[l.length-1>>1])/2:0};
 const secs=ms=>`${(ms/1000).toFixed(1).replace(".",",")} s`;
 const spaced=n=>String(n).replace(/\B(?=(\d{3})+$)/g,"\u00a0");
 function groups(log){
   const worst=new Map();for(const a of log)worst.set(a.x,Math.max(worst.get(a.x)||0,a.g));
-  return GROUPS.map(([c,name,why],i)=>{const l=[...worst].filter(e=>e[1]===i).map(e=>short(e[0]));return l.length?`<div class="grp"><h3><i class="mark ${c}"></i>${name}<small>${why}</small></h3>${l.join(", ")}</div>`:""}).join("");
+  return GROUPS.map(([c,name,why],i)=>{const l=[...worst].filter(e=>e[1]===i).map(e=>short(e[0]));return l.length?`<div class="grp"><h3><i class="mark ${c}"></i><b>${name}</b><small>${why}</small></h3><div>${l.map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}).join("");
 }
 /* starttestet: tio frågor från lätt till svårt, utan Stöd och förklaring. Två fel i rad på en nivå och resten blir lättare. */
 let tests=[]; // de två senaste resultaten
@@ -749,7 +750,7 @@ function startTest(){
   for(const i of LADDER){const ts=i===2?["d","d"]:i===0?[...pickT(0),pickT(0)[0]]:pickT(i).slice(0,i===4?2:3);ts.forEach((t,n)=>plan.push(askOf(i,n<ts.length-1?K.easy():K.hard(),t)))}
   $("hello").hidden=true;put(HI,1);
   support=false;$("help").setAttribute("aria-pressed","false");
-  daily={test:true,plan,n:0,right:0,ms:0,n0:0,r0:0,log:[]};level=-1;sel=ALL;[,mode]=plan[0];start();
+  daily={test:true,plan,n:0,right:0,ms:0,n0:0,log:[]};level=-1;sel=ALL;[,mode]=plan[0];start();
   $("fbt").textContent="10 frågor, från lätt till svårt. Gissa om du inte vet.";
 }
 function easier(){
@@ -777,7 +778,7 @@ function testBox(){
 }
 function roundBox(){
   if(daily&&daily.test){testBox();return}
-  const o=now10(),log=o.log,right=daily?daily.right-daily.r0:log.filter(a=>a.good).length,all=daily?size():log.length;
+  const o=now10(),log=o.log,right=log.filter(a=>a.good).length,all=log.length;
   const won=log.reduce((a,x)=>a+x.xp,0),ms=middle(log.filter(a=>a.good&&a.ms).map(a=>a.ms)),n=rank(),w=week();
   const g=level===5,l=g?[mode]:LEVELS[level],[a,b]=l?count(l):[0,0],up=level<0||g?0:after(level),name=g?"Progressionen":"Nivån";
   $("cheerme").innerHTML=cat(n);$("cheerh").textContent=`${right} av ${all} rätt`;
@@ -788,7 +789,7 @@ function roundBox(){
   $("cheer").hidden=false;$("cheert").scrollTop=0;$("onward").focus({preventScroll:true});
 }
 function tenMore(){
-  if(daily){Object.assign(daily,{plan:daily.plan.concat(planDay(daily.plan)),n0:daily.n,r0:daily.right,log:[],titel:false,tio:0});day.open=daily;saveDay()}
+  if(daily){Object.assign(daily,{plan:daily.plan.concat(planDay(daily.plan)),n0:daily.n,q:0,done:0,log:[],titel:false,tio:0});day.open=daily;saveDay()}
   else {fresh10();counted=false}
   idle("");showRad();spin();
 }
@@ -1076,7 +1077,7 @@ function draw(k,types){
 }
 function stop(){
   state={[home5()]:"land"};label7={};phase="ask";peeked=tableOpen();was=allDone();
-  queue=mode==="w"?[..."xyz"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[daily?daily.plan[daily.n][2]:level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
+  queue=mode==="w"?[...(daily&&ROLE[daily.plan[daily.n][2]]?daily.plan[daily.n][2]:"xyz")].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[daily?daily.plan[daily.n][2]:level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
   asked=queue.map(c=>c.t);
   $("piano").classList.remove("off");
   // Bara den första frågan av en ny sort får en ledtråd
