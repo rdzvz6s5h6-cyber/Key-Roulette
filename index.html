@@ -504,28 +504,35 @@ function load(v){
     }).catch(()=>{delete tones[v]});
 }
 load(voice);
-function note(m,at=0,vol=.1,len=1.6){
+/* Varje ackord har en egen volym. När nästa börjar tonas det förra ut mjukt, så att de inte grötar ihop sig. */
+let buses=[]; // [volymnod, när ackordet börjar]
+function bus(at=0){
+  const t=ctx.currentTime+.02+at;buses=buses.filter(b=>b[0].context===ctx&&b[1]>ctx.currentTime-4);
+  for(const b of buses)if(b[1]<t)b[0].gain.setTargetAtTime(0,t,.035);
+  const g=ctx.createGain();g.connect(ctx.destination);buses.push([g,t]);return g;
+}
+function note(m,at=0,vol=.1,len=1.25,out=bus(at)){
   const t=ctx.currentTime+.02+at,rec=tones[voice];let o,g=ctx.createGain();
   const keep=o=>{if(at>.9||!$("sheet").hidden)live.push(o)};
   if(rec&&rec.buf){
-    const i=Math.max(0,Math.min(9,Math.round((m-54)/3))),rate=2**((m-54-3*i)/12),hold=Math.min(2.3,len*1.25);
+    const i=Math.max(0,Math.min(9,Math.round((m-54)/3))),rate=2**((m-54-3*i)/12),hold=len*.95;
     o=ctx.createBufferSource();o.buffer=rec.buf;o.playbackRate.value=rate;
     g.gain.setValueAtTime(vol*VOICES.find(x=>x[0]===voice)[2],t);g.gain.setTargetAtTime(0,t+hold*.6,hold*.16);
-    o.connect(g).connect(ctx.destination);o.start(t,Math.max(0,3*i+rec.skew),2.7);o.stop(t+hold*1.5);keep(o);return;
+    o.connect(g).connect(out);o.start(t,Math.max(0,3*i+rec.skew),2.7);o.stop(t+hold*1.5);keep(o);return;
   }
   // Tills filen är hämtad, eller om den saknas: en enkel ton
   const f=440*2**((m-69)/12);
   [[1,1,1],[2,.42,.7],[3,.16,.45],[4,.08,.3]].forEach(([h,a,d])=>{
     o=ctx.createOscillator();g=ctx.createGain();
     o.frequency.value=f*h*(1+h*h*.0002);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len*d);
-    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len*d+.05);keep(o)});
+    o.connect(g).connect(out);o.start(t);o.stop(t+len*d+.05);keep(o)});
 }
 const low=p=>60+(p>6?p-12:p);
 // Ackordet rullas lätt nedifrån. Rätt svar får grundtonen en oktav upp som avslut.
 function chord(p,notes=[0,4,7],at=0,happy=false){
   if(!sound||!ctx)return;
-  notes.forEach((i,n)=>note(low(p)+i,at+n*.09));
-  if(happy)note(low(p)+12,at+notes.length*.09+.08,.12,1.9);
+  const out=bus(at);notes.forEach((i,n)=>note(low(p)+i,at+n*.09,.1,1.25,out));
+  if(happy)note(low(p)+12,at+notes.length*.09+.08,.12,1.4,out);
 }
 // Korta applåder: många små brusknäppar
 function applause(at){
@@ -536,7 +543,7 @@ function applause(at){
   o.buffer=b;f.type="bandpass";f.frequency.value=1500;f.Q.value=.7;g.gain.value=.22;o.connect(f).connect(g).connect(ctx.destination);o.start(ctx.currentTime+at);
 }
 // En enda tangent
-function tone(p){if(sound&&ctx)note(60+p,0,.13,1.4)}
+function tone(p){if(sound&&ctx)note(60+p,0,.13,1)}
 // Brickans eget ackord: ringen avgör om det är dur, moll eller dim
 function tileChord(c){
   if(label7[c])chord(pc(c%12),[0,4,7,10]);
@@ -805,7 +812,7 @@ function tenMore(){
 }
 /* informationsrutan */
 let live=[]; // toner från exemplen, så att de kan tystas
-const hush=()=>{for(const o of live)try{o.stop()}catch(e){}live=[]};
+const hush=()=>{if(!ctx)return;const t=ctx.currentTime;for(const b of buses)if(b[1]<=t)b[0].gain.setTargetAtTime(0,t,.02);for(const o of live)try{o.stop(t+.1)}catch(e){}live=[]};
 const CADENCE=[["Utan secondary dominant","C – Dm – G7 – C",[[0],[2,1],[7,7],[0]]],["Med secondary dominant","C – A7 – Dm – G7 – C",[[0],[9,7],[2,1],[7,7],[0]]]];
 const HOME=[["vii° hem till I","B° – C",[[11,6],[0]]],["V7 hem till I","G7 – C",[[7,7],[0]]]],listens=()=>({6:CADENCE,8:HOME})[level]||[];
 // Egen övning: förklara just de ackord som är valda
