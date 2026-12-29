@@ -117,7 +117,7 @@ html{overscroll-behavior-y:none}
 #map .way::before,.mark.way::before{content:"•"}#map .sit::before,.mark.sit::before{content:"✓"}#map .bad::before,.mark.bad::before{content:"!"}#map [aria-pressed=true]{outline:3px solid #fff;outline-offset:-1px}
 #key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--dim);margin:8px 2px 0}#key span{display:flex;align-items:center;gap:7px}
 #cell{position:sticky;bottom:8px;z-index:2;min-height:78px;padding:11px 14px;border-radius:14px;background:var(--box);border:1px solid var(--line);box-shadow:0 0 0 8px var(--bg);font-size:15px;line-height:1.4;color:var(--dim);display:flex;flex-direction:column;justify-content:center}#cell b{font-size:18px;color:var(--ink)}#cell em{font-style:normal;font-weight:700;color:var(--status)}#cell .r{color:var(--ok)}#cell .f{color:var(--bad)}
-.note{margin:12px 2px 4px;font-size:14px;color:var(--dim)}#reset{align-self:start;margin-bottom:8px}
+.note a{color:var(--status)}.note{margin:12px 2px 4px;font-size:14px;color:var(--dim)}#reset{align-self:start;margin-bottom:8px}
 #fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
 #deck{margin-top:auto}
 #piano{position:relative;height:clamp(112px,18vh,180px);transition:filter .3s}
@@ -156,6 +156,8 @@ html{overscroll-behavior-y:none}
   <h2 class="tip m">Välj en nivå som passar dig.</h2>
   <div id="levels" class="m"></div>
   <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small><small class="stat" id="ownstat"></small></span></button>
+  <h2 class="tip m" id="voiceh">Välj ljud.</h2>
+  <div class="rowx m" id="voices" role="group" aria-labelledby="voiceh"></div>
 
   <header class="h"><button class="chip back" id="back" type="button">Tillbaka</button><h2 id="ownh">Egen övning</h2></header>
 
@@ -188,6 +190,7 @@ html{overscroll-behavior-y:none}
   <div id="map" class="o"></div>
   <div id="cell" class="o" role="status"></div>
   <p class="note o">Kartan visar hur det går över tid. Ett ackord sitter när du har svarat rätt tre gånger i rad, varje gång på under tre sekunder. Ett rätt svar ger 10 XP om det är så snabbt, annars 5. Titeln följer hur många ackord som sitter. Allt sparas på den här enheten.</p>
+  <p class="note o">Pianot är <a href="https://sfzinstruments.github.io/pianos/salamander">Salamander Grand Piano</a> av Alexander Holm. Elpiano och vibrafon kommer från <a href="https://github.com/gleitz/midi-js-soundfonts">Fluid Soundfont</a>. Båda under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, här förkortade och bearbetade.</p>
   <button class="chip o" id="reset" type="button">Nollställ framsteg</button>
 
   <div id="fb" class="p"><button class="chip small" id="info" type="button" aria-label="Förklaring">i</button><span id="fbt" role="status"></span><button class="chip" id="help" type="button" aria-pressed="false">Stöd</button></div>
@@ -488,13 +491,35 @@ function wake(){
 }
 for(const t of ["pointerup","click","keydown"])document.addEventListener(t,wake,true);
 $("snd").setAttribute("aria-checked",sound);
-// Mjukt piano: några övertoner där de höga klingar ut först
+/* Inspelade toner. Varje fil i ljud/ har tio toner, tre sekunder isär, från F♯3 och uppåt i små terser. */
+const VOICES=[["piano","Piano",2.6],["elpiano","Elpiano",1],["vibrafon","Vibrafon",3.1]],VKEY="key-roulette_klang",tones={};
+let voice="piano";
+try{const v=localStorage.getItem(VKEY);if(VOICES.some(x=>x[0]===v))voice=v}catch(e){}
+// Avkodas utan att röra det riktiga ljudet, som får vänta på första trycket
+function load(v){
+  return tones[v]=tones[v]||fetch(`ljud/${v}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()})
+    .then(b=>new Promise((ok,no)=>{const c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100),q=c.decodeAudioData(b,ok,no);if(q&&q.catch)q.catch(no)}))
+    .then(buf=>{ // mp3 lägger till lite tystnad, olika mycket i olika webbläsare: mät var första tonen börjar
+      const d=buf.getChannelData(0);let i=0;while(i<buf.sampleRate&&Math.abs(d[i])<.02)i++;
+      return tones[v]={buf,skew:i/buf.sampleRate-.004};
+    }).catch(()=>{delete tones[v]});
+}
+load(voice);
 function note(m,at=0,vol=.1,len=1.6){
-  const t=ctx.currentTime+.02+at,f=440*2**((m-69)/12);
+  const t=ctx.currentTime+.02+at,rec=tones[voice];let o,g=ctx.createGain();
+  const keep=o=>{if(at>.9||!$("sheet").hidden)live.push(o)};
+  if(rec&&rec.buf){
+    const i=Math.max(0,Math.min(9,Math.round((m-54)/3))),rate=2**((m-54-3*i)/12),hold=Math.min(2.3,len*1.25);
+    o=ctx.createBufferSource();o.buffer=rec.buf;o.playbackRate.value=rate;
+    g.gain.setValueAtTime(vol*VOICES.find(x=>x[0]===voice)[2],t);g.gain.setTargetAtTime(0,t+hold*.6,hold*.16);
+    o.connect(g).connect(ctx.destination);o.start(t,Math.max(0,3*i+rec.skew),2.7);o.stop(t+hold*1.5);keep(o);return;
+  }
+  // Tills filen är hämtad, eller om den saknas: en enkel ton
+  const f=440*2**((m-69)/12);
   [[1,1,1],[2,.42,.7],[3,.16,.45],[4,.08,.3]].forEach(([h,a,d])=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();
+    o=ctx.createOscillator();g=ctx.createGain();
     o.frequency.value=f*h*(1+h*h*.0002);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len*d);
-    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len*d+.05);if(at>.9||!$("sheet").hidden)live.push(o)});
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len*d+.05);keep(o)});
 }
 const low=p=>60+(p>6?p-12:p);
 // Ackordet rullas lätt nedifrån. Rätt svar får grundtonen en oktav upp som avslut.
@@ -523,6 +548,17 @@ function blip(n){if(sound&&ctx)note(72+[0,2,4,7,9][mod(n)%5],0,.035,.3)}
 $("snd").onclick=()=>{
   sound=!sound;try{localStorage.setItem("key-roulette_ljud",sound?"på":"av")}catch(e){}
   wake();$("snd").setAttribute("aria-checked",sound);chord(0);
+};
+
+const showVoices=()=>{$("voices").innerHTML=VOICES.map(([v,n])=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${v===voice}">${n}</button>`).join("")};
+$("voices").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  voice=b.dataset.v;try{localStorage.setItem(VKEY,voice)}catch(e){}
+  for(const x of $("voices").children)x.setAttribute("aria-pressed",x===b);
+  const v=voice;wake();await load(v);
+  if(v!==voice||screen!=="menu")return;
+  // Provspelas även om ljudet är av, eftersom man själv bad om det
+  hush();const on=sound;sound=true;wake();chord(0,[0,4,7],0,true);sound=on;
 };
 
 /* framsidan */
@@ -564,7 +600,7 @@ function menu(){
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
   $("levels").innerHTML=ORDER.map((i,n)=>{const l=LEVELS[i],[a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(n*.9+9.5,0,true)}"><i>${n+1}</i><span><b>${l[1]}</b><small>${l[2]}</small>${stat(i===5?PROG.map(x=>x[0]):[String(i)],a,b)}</span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
   $("ownstat").innerHTML=stat(["egen"],0,1).replace(/^<small[^>]*>|<\/small>$/g,"");
-  showMe();showDay();scrollTo(0,0);
+  showMe();showDay();showVoices();scrollTo(0,0);
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;if(level===5){progs();return}mode=LEVELS[level][0];sel=ALL;start()}};
 // Välj en progression
