@@ -145,7 +145,7 @@ details p{margin:0 0 12px}
   <button class="go h" id="play" type="button">Spela</button>
   <details class="m" id="pdet">
     <summary>Poäng per tonart och ackord</summary>
-    <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: dina tre senaste svar var rätt.</p>
+    <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: dina tre senaste svar var rätt och kom utan lång betänketid.</p>
     <div class="pts" id="pts"></div>
   </details>
   <details class="m" id="how">
@@ -159,7 +159,7 @@ details p{margin:0 0 12px}
     <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
     <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och markerar det.</p>
     <p><b>Rätt i rad:</b> strecken ovanför cirkeln visar hur många du har i rad. Ett fel börjar om räkningen, inget annat händer. Din figur växer med hur många ackord som sitter och går aldrig bakåt.</p>
-    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
+    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. Svarar du rätt men långsamt kommer det också tillbaka, tills det går av sig självt. Svar med Stöd räknas som rätt, men då mäts ingen tid. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
     <p><b>♯ eller ♭:</b> de svarta tangenterna byter namn efter tonarten. Till höger på cirkeln används ♯, till vänster ♭, så att varje bokstav bara finns en gång i skalan. I C-dur står båda namnen.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
     <button class="link" id="reset" type="button">Nollställ framsteg</button>
@@ -237,7 +237,7 @@ const KEY="key-roulette_v1",PREF="key-roulette_val";
 let S={items:{}},mode="54",sel=[...EASY];
 try{
   for(const [k,v] of Object.entries((JSON.parse(localStorage.getItem(KEY))||{}).items||{}))
-    if(/^\d+:[45rm23dA-Ex-z]$/.test(k)&&v)S.items[k]={h:typeof v.h==="string"?v.h.replace(/[^01]/g,"").slice(-5):"1".repeat(Math.max(0,Math.min(3,+v.s||0))),t:+v.t||0,r:+v.r||0,f:+v.f||0};
+    if(/^\d+:[45rm23dA-Ex-z]$/.test(k)&&v)S.items[k]={h:typeof v.h==="string"?v.h.replace(/[^01]/g,"").slice(-5):"1".repeat(Math.max(0,Math.min(3,+v.s||0))),t:+v.t||0,r:+v.r||0,f:+v.f||0,ok:"ok" in v?+!!v.ok:+(typeof v.h==="string"?/111$/.test(v.h):+v.s>=3),ms:Array.isArray(v.ms)?v.ms.filter(x=>x>0).map(Number).slice(-3):[]};
 }catch(e){}
 try{
   const p=JSON.parse(localStorage.getItem(PREF));
@@ -246,8 +246,21 @@ try{
   const l=ALL.filter(k=>p.sel.includes(k));if(l.length)sel=l;
 }catch(e){}
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const it=k=>S.items[k]||{h:"",t:0,r:0,f:0};
-const sits=k=>/111$/.test(it(k).h);
+const it=k=>S.items[k]||{h:"",t:0,r:0,f:0,ok:0,ms:[]};
+const sits=k=>!!it(k).ok&&/1$/.test(it(k).h);
+/* svarstid, i det dolda. Ett ackord sitter när de tre senaste svaren är rätt och det går fort.
+   "Fort" jämförs med spelarens egen tid på lätta frågor. Gränserna ändras här. */
+const FAST={times:1.5,min:4000,max:8000,start:6000,samples:5,longest:30000};
+const mid=l=>[...l].sort((a,b)=>a-b)[Math.floor(l.length/2)];
+const limit=()=>{
+  const l=EASY.flatMap(k=>[..."45r"].flatMap(t=>it(k+":"+t).ms));
+  return l.length<FAST.samples?FAST.start:Math.min(FAST.max,Math.max(FAST.min,mid(l)*FAST.times));
+};
+const slow=k=>it(k).ms.length>0&&mid(it(k).ms)>limit();
+const quick=k=>it(k).ms.length>1&&!slow(k);
+let asked0=0,unclean=true; // unclean: tiden säger inget, till exempel för att Stöd var på
+const clock=skip=>{asked0=performance.now();unclean=!!skip||support||document.hidden};
+document.addEventListener("visibilitychange",()=>{unclean=true});
 const streak=k=>it(k).h.match(/1*$/)[0].length;
 // Tabell: en rad per tonart, en kolumn per ackord
 const grid=(keys,types,get,row=KEYS)=>`<table><thead><tr><th></th>${types.map(t=>`<th scope="col">${t==="r"?"Varv":DEG[t]}</th>`).join("")}</tr></thead><tbody>${keys.map(k=>`<tr><th scope="row">${row[k]}</th>${types.map(t=>{const x=k+":"+t,g=get(x);return `<td data-x="${x}" class="${sits(x)?"sit":""}">${g&&(g[0]||g[1])?`<span class="r${g[0]?"":" z"}">${g[0]}</span><span class="f${g[1]?"":" z"}">${g[1]}</span>`:"·"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
@@ -469,9 +482,9 @@ function planDay(skip=[]){
   const seenQ=new Set(skip.map(String)),of=x=>keys(x,x[0]);
   const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()].filter(x=>!seenQ.has(String(x)));
   const tried=x=>of(x).some(i=>it(i).t),known=x=>of(x).every(sits),time=x=>Math.min(...of(x).map(i=>it(i).t));
-  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),near=x=>Math.min(...of(x).map(streak));
+  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),near=x=>Math.min(3,...of(x).map(streak)),lag=x=>of(x).some(slow);
   const learn=shuffle(all.filter(x=>tried(x)&&!known(x))).sort((a,b)=>missed(b)-missed(a)||near(b)-near(a));
-  const old=all.filter(known).sort((a,b)=>time(a)-time(b));
+  const old=all.filter(known).sort((a,b)=>lag(b)-lag(a)||time(a)-time(b));
   // Nytt: först resten av den lägsta påbörjade nivån, lätta tonarter före svåra
   const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x)&&!seenQ.has(String(x)))).sort((a,b)=>easy(a)-easy(b));
   let now=stages.findIndex(st=>st.some(x=>!tried(x)));if(now<0)now=stages.length-1;
@@ -501,9 +514,9 @@ function dayStep(what){
   saveDay();
 }
 function dayBox(){
-  const n=rank(),w=week(),up=sitting()-daily.sit,m=Math.floor(daily.ms/6e4),sec=Math.round(daily.ms/1e3)%60;
+  const n=rank(),w=week(),up=sitting()-daily.sit;
   $("cheerme").innerHTML=cat(n);$("cheerh").textContent=daily.titel?`Nu är du ${RANKS[n][1]}!`:"Dagens övning klar!";
-  $("cheert").innerHTML=`<p>${daily.right} av ${daily.plan.length} rätt på ${m?m+" min ":""}${sec} s.</p><p>${up>0?`${up} ${up===1?"nytt ackord":"nya ackord"} sitter. `:""}Övat ${w} ${w===1?"dag":"dagar"} den här veckan.</p><div class="track">${track()}</div>`;
+  $("cheert").innerHTML=`<p>${daily.right} av ${daily.plan.length} rätt.</p><p>${up>0?`${up} ${up===1?"nytt ackord":"nya ackord"} sitter. `:""}Övat ${w} ${w===1?"dag":"dagar"} den här veckan.</p><div class="track">${track()}</div>`;
   $("more").hidden=false;$("onward").textContent="Klar för i dag";day0=true;shown0=performance.now();
   $("cheer").hidden=false;$("onward").focus({preventScroll:true});
 }
@@ -517,6 +530,7 @@ const own=()=>[mode==="r"?"Nästa ton i cirkeln, tills hela varvet är fullt.":"
   mode==="r"?"Varje steg medurs är V i tonen före.":[...mode].map(t=>t==="s"?"V/x: hitta målet och gå ett steg medurs.":`${DEG[t]} ligger ${WHERE[t]}.`).join(" "),
   "Här kan du öva extra på det som inte sitter än, i de tonarter du väljer."];
 function sheet(){
+  unclean=true;
   const [,name,,t]=LEVELS[level]||[,daily?"Dagens övning":"Egen övning",,daily?DAYTEXT:own()];
   $("sheeth").textContent=name;["what","how2","why"].forEach((id,i)=>{$(id).textContent=t[i]});
   $("names").hidden=level!==0;
@@ -685,7 +699,7 @@ function spin(){
 }
 // Lotta ett ackord: de som inte sitter kommer oftare
 function draw(k,types){
-  const l=[...types],w=l.map(t=>sits(k+":"+t)?1:5-Math.min(3,streak(k+":"+t)));
+  const l=[...types],w=l.map(t=>sits(k+":"+t)?(slow(k+":"+t)?1.5:1):5-Math.min(3,streak(k+":"+t)));
   let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
   while(i<l.length-1&&(r-=w[i])>0)i++;
   return l[i];
@@ -698,15 +712,15 @@ function stop(){
   // Bara den första frågan av en ny sort får en ledtråd
   const c0=queue[0],known=level>=0?info[level]===2:Object.keys(S.items).some(k=>k.endsWith(c0.t));
   $("fb").className="p";$("fbt").textContent=known?"":guide(c0);
-  mode==="w"?chord(cellPc(home5()),[0,3,7]):chord(pc(land));landing=true;ask();landing=false;progress();
+  mode==="w"?chord(cellPc(home5()),[0,3,7]):chord(pc(land));landing=true;ask(!known);landing=false;progress();
 }
-function ask(){
+function ask(skip){
   const c=queue[0];
   const from=KEYS[base()%12];
   $("q").textContent=c.t==="r"?`Vad är V i ${from}?`:/[m23]/.test(c.t)?`Vilken moll är ${DEG[c.t]} i ${KEYS[land]}?`:c.t==="d"?`Vilken dim är ${DEG.d} i ${KEYS[land]}?`:`Vad är ${DEG[c.t]} i ${KEYS[land]}?`;
   $("mid").textContent=c.t==="r"?"V":DEG[c.t];$("mid2").textContent=`i ${from}?`;
   if(mode==="w"){$("q").textContent=`Var hör ${MINOR[land]} hemma? ${4-queue.length} av 3`;$("mid").textContent=MINOR[land];$("mid2").textContent=queue.length===3?"hör till?":`${queue.length} kvar`}
-  tiles();
+  tiles();clock(skip);
 }
 function answer(p){
   if(phase!=="ask"){tone(p);return}
@@ -716,7 +730,11 @@ function answer(p){
   const before=rank();
   v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
   if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
-  v.t=Date.now();S.items[key]=v;put(KEY,S);
+  v.t=Date.now();
+  const took=Math.round(performance.now()-asked0);
+  v.ms=!good?[]:unclean||took>FAST.longest?v.ms:[...v.ms,Math.max(1,took)].slice(-3);
+  S.items[key]=v;v.ok=good&&(v.ok||(/111$/.test(v.h)&&quick(key)))?1:0; // det som sitter försvinner bara vid fel svar
+  put(KEY,S);
   const party=score(good,before);if(daily&&!good)daily.bad=true;
   if(info[runKey()]!==2){info[runKey()]=2;put("key-roulette_info",info)}
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
@@ -732,7 +750,7 @@ function answer(p){
   chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.55,good);
   // Nivå 6: hela följden spelas när både ii och V är besvarade
   if(end){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
-  if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
+  if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask(!good);progress();return}
   const up=LEVELS[level+1],done=!daily&&!won&&!was&&allDone();won=won||done;
   $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
@@ -741,7 +759,7 @@ function answer(p){
   if(daily&&daily.n>=daily.plan.length){box=dayBox;clearTimeout(party0);party0=setTimeout(()=>{if(box===dayBox)showBox()},1900)}
 }
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
-$("help").onclick=()=>{support=!support;$("help").setAttribute("aria-pressed",support);tiles()};
+$("help").onclick=()=>{support=!support;unclean=true;$("help").setAttribute("aria-pressed",support);tiles()};
 
 /* mitten går vidare, brickor med namn spelar sitt ackord */
 const ring=$("ring");
