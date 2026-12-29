@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Key Roulette</title>
-<meta name="description" content="Lär dig kvintcirkeln: rulla kulan och gissa de dolda brickorna.">
+<meta name="description" content="Lär dig kvintcirkeln: tänd en tonart och gissa de dolda brickorna.">
 <meta name="theme-color" content="#11151f">
 <meta name="apple-mobile-web-app-title" content="Key Roulette">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #app{max-width:600px;min-height:100%;margin:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
-#app.home .p,#app.play .h{display:none!important}
+#app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring{display:none!important}
 .brand{font:700 clamp(28px,8.4vw,38px)/1.2 var(--font);letter-spacing:-.01em;margin:6px 0 0;text-align:center}
 header{display:flex;gap:8px;align-items:center}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#ffffff0d;font-weight:600;font-size:15px}
@@ -32,12 +32,15 @@ header{display:flex;gap:8px;align-items:center}
 .play{height:100vh;height:100dvh}
 .home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
-#ring.free{touch-action:none;cursor:grab}
+#ring.free{cursor:pointer}
 .tile.tap{cursor:pointer}
 .tile.new text{transform-box:fill-box;transform-origin:center;animation:flip .3s}
 @keyframes flip{from{transform:scale(.05,1)}}
-.tile.on .face{animation:glow .9s infinite alternate}
-@keyframes glow{to{stroke:var(--lamp)}}
+.tile.on .face{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{from{fill:#c9d4f7}}
+.spark{transform-box:fill-box;transform-origin:center;animation:spark 1.8s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1.15);opacity:1}}
+.play #wash{display:none}
 .lab{margin:4px 0 -2px;font-size:15px;font-weight:600;color:var(--dim)}
 .rowx{display:flex;gap:8px}.rowx .chip{flex:1;padding:0 6px}
 .seg button:last-child{grid-column:span 2}
@@ -50,6 +53,13 @@ header{display:flex;gap:8px;align-items:center}
 .go{min-height:58px;border:0;border-radius:16px;background:var(--lamp);color:var(--dark);font-weight:700;font-size:20px}
 .go:active{transform:translateY(1px)}
 #play{margin-top:8px}
+#ownh{font-size:18px;margin:0 0 0 4px}
+#levels{display:grid;gap:8px;margin-top:6px}
+.lvl{width:100%;min-height:64px;padding:9px 14px 9px 10px;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.lvl i{flex:none;width:34px;height:34px;border-radius:17px;font:700 16px/34px var(--font);text-align:center;color:var(--dark);background:var(--c,#a9b2c6)}
+.lvl span{flex:1}.lvl b{display:block;font-size:17px;line-height:1.25}.lvl small{display:block;font-size:14px;line-height:1.35;color:var(--dim)}
+.lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl.done em{color:var(--ok)}
+#own{background:none;border-style:dashed}
 #fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #spin{flex:none;min-height:52px;padding:0 24px;font-size:18px;border-radius:14px}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
@@ -77,13 +87,17 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 details p{margin:0 0 12px}
 .link{background:none;border:0;padding:0;min-height:44px;color:var(--dim);text-decoration:underline}
 @media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
-@media(orientation:landscape) and (max-height:520px){#app{max-width:900px;display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:24px;grid-auto-rows:min-content}.play{height:auto}#ring,.home #ring{grid-column:1;grid-row:1/12;width:min(44vw,90vh);height:auto;align-self:start}#app>:not(#ring){grid-column:2}}
+@media(orientation:landscape) and (max-height:520px){#app:not(.menu){max-width:900px;display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:24px;grid-auto-rows:min-content}.play{height:auto}#ring,.home #ring{grid-column:1;grid-row:1/12;width:min(44vw,90vh);height:auto;align-self:start}#app:not(.menu)>:not(#ring){grid-column:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main id="app" class="home">
-  <h1 class="brand h">Key Roulette</h1>
+<main id="app" class="menu">
+  <h1 class="brand m">Key Roulette</h1>
+  <div id="levels" class="m"></div>
+  <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small></span></button>
+
+  <header class="h"><button class="chip" id="back" type="button">Nivåer</button><h2 id="ownh">Egen övning</h2></header>
 
   <header class="p">
     <button class="chip" id="home" type="button">Meny</button>
@@ -91,31 +105,32 @@ details p{margin:0 0 12px}
     <button class="chip" id="snd" type="button" role="switch" aria-checked="false">Ljud<i></i></button>
   </header>
   <div id="score" class="p"><span id="nth"></span><span id="now"></span></div>
-  <!-- Frågan syns i hjulets mitt. Här står den i ord för skärmläsare. -->
+  <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
   <h2 id="q" class="p" aria-live="polite"></h2>
-  <p id="intro" class="p" hidden>Siffrorna räknar tonerna i skalan. I C är F ton fyra <b>(IV)</b> och G ton fem <b>(V)</b>. På hjulet ligger <b>V ett steg medurs</b> och <b>IV ett steg moturs</b>.</p>
+  <p id="intro" class="p" hidden></p>
 
-  <svg id="ring" viewBox="1 1 358 358" role="group" aria-label="Kvintcirkeln som roulettehjul"></svg>
+  <svg id="ring" viewBox="27 27 306 306" role="group" aria-label="Kvintcirkeln"></svg>
 
-  <div class="lab h" id="keylab">Tryck på hjulet för att välja tonarter</div>
+  <div class="lab h" id="keylab">Tryck på cirkeln för att välja tonarter</div>
   <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
   <div class="lab h" id="modebar"><span id="modelab" aria-live="polite"></span><button class="link" id="wipe" type="button">Rensa</button></div>
   <div class="seg h" id="modes" role="group" aria-labelledby="modelab"></div>
   <button class="go h" id="play" type="button">Spela</button>
-  <details class="h" id="pdet">
+  <details class="m" id="pdet">
     <summary>Poäng per tonart och ackord</summary>
     <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: dina tre senaste svar var rätt.</p>
     <div class="pts" id="pts"></div>
   </details>
-  <details class="h" id="how">
+  <details class="m" id="how">
     <summary>Så funkar det</summary>
+    <p>Börja var du vill, alla nivåer är öppna. Siffran till höger visar hur många av nivåns svar som sitter.</p>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
     <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Ramen visar tonartens sju ackord: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
-    <p>Dra runt hjulet för att slänga i gång kulan, eller tryck på det. Den landar på en tonart och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. </p>
-    <p><b>Rada upp:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Alla ger hela ramen och Varvet går hela cirkeln runt. Ju fler du radar upp, desto färre snurr per omgång: tio, fem eller tre.</p>
+    <p>Tryck på cirkeln. Brickorna lyser upp en stund och stannar på en tonart. Den blir gul, brickan du ska gissa glittrar och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. </p>
+    <p><b>Egen övning:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Alla ger hela ramen och Varvet går hela cirkeln runt. Ju fler du radar upp, desto färre tonarter per omgång: tio, fem eller tre.</p>
     <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
     <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och lyser upp det.</p>
-    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. Tjuvkikar du räknas inte ett rätt svar. Missar du får du ta om det, och det kommer oftare. En tonart får ljus kant på hjulet när allt du radat upp sitter i den.</p>
+    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. Tjuvkikar du räknas inte ett rätt svar. Missar du får du ta om det, och det kommer oftare. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
     <button class="link" id="reset" type="button">Nollställ framsteg</button>
   </details>
@@ -146,13 +161,25 @@ const pc=k=>k*7%12, mod=k=>(k+12)%12;
 // mode är raden du bygger, en bokstav per ackord i frågeordning, eller "r" för hela varvet
 const PICK=[["4","dur"],["5","dur"],["2","moll"],["3","moll"],["m","moll"],["d","dim"],["s","dom7"]],EVERY="4523md";
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-/* Hjulet har tre ringar: dur 0-11, moll 12-23, dim 24-35. Innanför varje durtonart ligger
+/* Cirkeln har tre ringar: dur 0-11, moll 12-23, dim 24-35. Innanför varje durtonart ligger
    parallellmollen (vi) och dimackordet (vii°). Grannfälten ger resten av tonartens sju ackord. */
 const MINOR=["Am","Em","Bm","F♯m","C♯m","G♯m","D♯m","B♭m","Fm","Cm","Gm","Dm"];
 const DIM=["B°","F♯°","C♯°","G♯°","D♯°","A♯°","E♯°","C°","G°","D°","A°","E°"];
 const DEG={"5":"V","4":"IV",m:"vi","2":"ii","3":"iii",d:"vii°",s:"V/x",A:"V/ii",B:"V/iii",C:"V/IV",D:"V/V",E:"V/vi"};
 // Sekundärdominanter: målackordet, och hur många steg medurs från tonarten dominanten ligger
 const SEC={A:["2",3],B:["3",5],C:["4",0],D:["5",2],E:["m",4]};
+// Nivå 5 frågar baklänges: mollackordet i spalt k är vi i k, iii i tonarten före och ii i tonarten efter
+const ROLE={x:["2",1],y:["3",-1],z:["m",0]};Object.assign(DEG,{x:"som ii",y:"som iii",z:"som vi"});
+const ackord="4523md",expand=m=>[...m.replace("s","ABCDE").replace("w","xyz")];
+const LEVELS=[
+  ["54","Grannarna","Hitta IV och V, ackorden närmast grundackordet.","Siffrorna räknar tonerna i skalan. I C är F ton fyra <b>(IV)</b> och G ton fem <b>(V)</b>. På cirkeln ligger <b>V ett steg medurs</b> och <b>IV ett steg moturs</b>."],
+  ["r","Hela varvet","Lär dig alla tolv tonarter i ordning.","Varje steg medurs är en kvint upp: <b>C, G, D</b> och så vidare. Fyll i hela cirkeln."],
+  ["m","Mollsläktingen","Hitta vi, mollackordet med samma skala som durtonarten.","C-dur och A-moll har samma toner. Mollsläktingen <b>(vi)</b> ligger <b>rakt innanför</b> sin durtonart på cirkeln."],
+  [ackord,"Hela familjen","Hitta alla ackord som hör till en tonart.","Ramen visar tonartens sju ackord. <b>I, IV och V</b> är dur, <b>ii, iii och vi</b> är moll och <b>vii°</b> är dim."],
+  ["w","Var hör ackordet hemma?","Få ett mollackord och hitta dess tre durtonarter.","Ett mollackord hör hemma i <b>tre durtonarter</b>: den i samma spalt och de två bredvid. Svara med alla tre, i vilken ordning du vill."],
+  ["25","ii–V–I","Spela jazzens vanligaste ackordföljd i alla tonarter.","I C är ii–V–I ackorden <b>Dm, G och C</b>. Du hittar ii och V, sedan landar det på I."],
+  ["s","Secondary dominant","Hitta dominanten till ett annat ackord i tonarten.","Varje ackord kan få en egen dominant. V/ii i C: <b>ii är Dm</b>, och ett steg medurs från D ligger A. Svaret är <b>A7</b>."],
+];
 const SHARP=["C♯","G♯","D♯","A♯","E♯"];
 const cell=(k,t)=>SEC[t]?mod(k+SEC[t][1]):({"5":mod(k+1),"4":mod(k-1),m:12+k,"2":12+mod(k-1),"3":12+mod(k+1),d:24+k})[t];
 const cellPc=c=>(pc(c%12)+[0,9,11][Math.floor(c/12)])%12;
@@ -170,7 +197,7 @@ const KEY="key-roulette_v1",PREF="key-roulette_val";
 let S={items:{}},mode="54",sel=[...EASY];
 try{
   for(const [k,v] of Object.entries((JSON.parse(localStorage.getItem(KEY))||{}).items||{}))
-    if(/^\d+:[45rm23dA-E]$/.test(k)&&v)S.items[k]={h:typeof v.h==="string"?v.h.replace(/[^01]/g,"").slice(-5):"1".repeat(Math.max(0,Math.min(3,+v.s||0))),t:+v.t||0,r:+v.r||0,f:+v.f||0};
+    if(/^\d+:[45rm23dA-Ex-z]$/.test(k)&&v)S.items[k]={h:typeof v.h==="string"?v.h.replace(/[^01]/g,"").slice(-5):"1".repeat(Math.max(0,Math.min(3,+v.s||0))),t:+v.t||0,r:+v.r||0,f:+v.f||0};
 }catch(e){}
 try{
   const p=JSON.parse(localStorage.getItem(PREF));
@@ -183,13 +210,14 @@ const it=k=>S.items[k]||{h:"",t:0,r:0,f:0};
 const sits=k=>/111$/.test(it(k).h);
 const streak=k=>it(k).h.match(/1*$/)[0].length;
 // Tabell: en rad per tonart, en kolumn per ackord
-const grid=(keys,types,get)=>`<table><thead><tr><th></th>${types.map(t=>`<th scope="col">${t==="r"?"Varv":DEG[t]}</th>`).join("")}</tr></thead><tbody>${keys.map(k=>`<tr><th scope="row">${KEYS[k]}</th>${types.map(t=>{const x=k+":"+t,g=get(x);return `<td data-x="${x}" class="${sits(x)?"sit":""}">${g&&(g[0]||g[1])?`<span class="r${g[0]?"":" z"}">${g[0]}</span><span class="f${g[1]?"":" z"}">${g[1]}</span>`:"·"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
-const itemsFor=k=>[...mode.replace("s","ABCDE")].map(t=>k+":"+t);
+const grid=(keys,types,get,row=KEYS)=>`<table><thead><tr><th></th>${types.map(t=>`<th scope="col">${t==="r"?"Varv":DEG[t]}</th>`).join("")}</tr></thead><tbody>${keys.map(k=>`<tr><th scope="row">${row[k]}</th>${types.map(t=>{const x=k+":"+t,g=get(x);return `<td data-x="${x}" class="${sits(x)?"sit":""}">${g&&(g[0]||g[1])?`<span class="r${g[0]?"":" z"}">${g[0]}</span><span class="f${g[1]?"":" z"}">${g[1]}</span>`:"·"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+const itemsFor=k=>expand(mode).map(t=>k+":"+t);
 const learned=k=>mode!==""&&itemsFor(k).every(sits);
-const scope=()=>mode==="r"?ALL:sel;          // i Varvet övas alla brickor, valet styr var kulan landar
+const scope=()=>mode==="r"?ALL:sel;          // i Varvet övas alla brickor, valet styr var ljuset stannar
 const allDone=()=>scope().every(learned);
+const home5=()=>mode==="w"?12+land:land;     // brickan där ljuset stannar: dur, eller moll i nivå 5
 
-/* hjulet */
+/* cirkeln */
 const at=(deg,r)=>{const a=deg*Math.PI/180;return [180+r*Math.sin(a),180-r*Math.cos(a)].map(v=>+v.toFixed(2))};
 const arc=(k,r1,r2,g)=>{const a=k*30-15+g,b=k*30+15-g;return `M${at(a,r2)}A${r2} ${r2} 0 0 1 ${at(b,r2)}L${at(b,r1)}A${r1} ${r1} 0 0 0 ${at(a,r1)}Z`};
 const grad=(id,a,b,x="0",y="1")=>`<linearGradient id="${id}" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -197,15 +225,12 @@ const grad=(id,a,b,x="0",y="1")=>`<linearGradient id="${id}" x2="${x}" y2="${y}"
 const WASH=[[95,80,80,"w"],[262,118,72,"w"],[232,262,84,"w"],[84,236,66,"w"],[180,52,58,"b"],[298,204,62,"b"],[140,290,58,"b"],[52,150,48,"b"]];
 $("ring").innerHTML=`<defs><radialGradient id="w"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".7" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <radialGradient id="b"><stop stop-color="#1b2a55" stop-opacity=".2"/><stop offset="1" stop-color="#1b2a55" stop-opacity="0"/></radialGradient><clipPath id="disc"><circle cx="180" cy="180" r="148"/></clipPath></defs>
-<circle cx="180" cy="180" r="172" fill="#1b2130"/>
 <g id="tiles"></g>
-<g clip-path="url(#disc)" pointer-events="none">${WASH.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${c})"/>`).join("")}</g>
+<g id="wash" clip-path="url(#disc)" pointer-events="none">${WASH.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${c})"/>`).join("")}</g>
 <g pointer-events="none"><circle cx="180" cy="180" r="48" fill="#11151f"/>
-<text id="mid" x="180" y="182" font-size="31" fill="#fff"></text><text id="mid2" x="180" y="207" font-size="20" fill="#ffcf96"></text></g>
-<g id="ballg" pointer-events="none"><circle r="8" fill="#fff" stroke="#11151f" stroke-width="1.5"/></g>`;
-let ang=0,rad=156.5,raf=0;
-function place(){$("ballg").setAttribute("transform",`translate(${at(ang,rad)})`)} // bara kulan rör sig, hjulet står still
-let label7={}; // namn på brickor som bara gäller det här snurret
+<text id="mid" x="180" y="182" font-size="31" fill="#fff"></text><text id="mid2" x="180" y="207" font-size="20" fill="#ffcf96"></text></g>`;
+let timer=0;
+let label7={}; // namn på brickor som bara gäller den här tonarten
 let screen="home",phase="spin",state={},shown=new Set(); // state: bricka -> "land" | "ok" | "bad"
 const R=[[113,148,130.5,23],[81,113,96.5,15.5],[48,81,66,13]]; // inre, yttre, textens radie, textstorlek
 // Ramen runt tonartens ackord
@@ -213,32 +238,36 @@ function frame(k){
   const a=k*30-45,b=k*30+45,c=k*30-15,d=k*30+15,inner=/[m23ds]/.test(mode);
   const p=inner?`M${at(a,149)}A149 149 0 0 1 ${at(b,149)}L${at(b,81)}A81 81 0 0 0 ${at(d,81)}L${at(d,48)}A48 48 0 0 0 ${at(c,48)}L${at(c,81)}A81 81 0 0 0 ${at(a,81)}Z`
     :`M${at(a,149)}A149 149 0 0 1 ${at(b,149)}L${at(b,113)}A113 113 0 0 0 ${at(a,113)}Z`;
-  return `<path d="${p}" fill="none" stroke="#11151f" stroke-width="7" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#ffcf96" stroke-width="3.5" stroke-linejoin="round"/>`;
+  return `<path d="${p}" fill="none" stroke="#7583a3" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>`;
 }
 // Färgen glider ett steg per tonart: turkos, blått, lila, rosa och tillbaka. Guld, grönt och
 // rött lämnas åt tonarten, rätt och fel. Inåt blir samma färg lite djupare.
 const tint=(k,ring,open)=>`hsl(${Math.round(250+78*Math.sin((k-1)*Math.PI/6))} ${open?50:34}% ${(open?82:67)-ring*5}%)`;
+// Små stjärnor på brickan man ska gissa
+const sparks=(k,r1,r2)=>[[-10,.8],[9,.72],[-7,.2],[11,.25],[1,.93]].map(([a,f],i)=>{const [x,y]=at(k*30+a,r1+(r2-r1)*f);return `<path class="spark" style="animation-delay:${-i*.37}s" d="M${x} ${y-5}q.8 4.2 5 5q-4.2.8-5 5q-.8-4.2-5-5q4.2-.8 5-5z" fill="#e59a3c"/>`}).join("");
 function tiles(peek){
   homeKey();
-  const home=screen==="home",landed=!home&&land>=0&&!!state[land],names={},deg={};
+  const home=screen==="home",landed=!home&&mode!=="w"&&land>=0&&!!state[land],names={},deg={};
   if(landed&&mode!=="r")for(const t of mode)if(t!=="s"){const c=cell(land,t);names[c]=chordName(land,t);deg[c]=DEG[t]}
   if(landed&&peek)for(const t of EVERY)names[cell(land,t)]=chordName(land,t);
   const q=queue[0],aim=q&&q.aim;
   if(aim!=null)deg[aim]=DEG[SEC[q.t][0]];
   for(const c in label7)names[c]=label7[c];
-  const used=[true,/[m23s]/.test(mode),/d/.test(mode)];
+  const used=[true,/[m23sw]/.test(mode),/d/.test(mode)];
   let h="";
   for(let ring=2;ring>=0;ring--)for(let k=0;k<12;k++){
-    const c=ring*12+k,[r1,r2,rt,fs]=R[ring],m=home?"":state[c],on=phase==="ask"&&c===(aim??target()),tap=home||(phase==="ask"&&mode==="r"&&ring===0&&!m),out=home&&!sel.includes(k);
+    const c=ring*12+k,[r1,r2,rt,fs]=R[ring],m=home?"":state[c],on=phase==="ask"&&mode!=="w"&&c===(aim??target()),tap=home||(phase==="ask"&&mode==="r"&&ring===0&&!m),out=home&&!sel.includes(k);
     const n=names[c]||cellName(c),vis=home||!!m||peek,label=vis?n:deg[c]||(on?"?":"");
-    const fill=m==="land"?"#ffcf96":m==="ok"?"#a3dfbd":m==="bad"?"#f4aaa8":tint(k,ring,vis);
+    // Under spelet betyder färg alltid något: gult tonarten, vitt och glittrande frågan, grönt rätt, rött med streck fel
+    const wait=!home&&!m&&!on&&mode!=="w"&&queue.some(x=>(x.aim??x.k)===c)&&mode!=="r",glow=screen==="play"&&!spins;
+    const fill=on?"#f1f4ff":m==="land"?"#ffcf96":m==="ok"?"#a3dfbd":m==="bad"?"#f4aaa8":home||glow?tint(k,ring,vis):used[ring]?"#2a3347":"#1a202d";
     const [x,y]=at(k*30,rt),fresh=m&&!shown.has(c);if(m)shown.add(c);
     const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, ${["dur","moll","dim"][ring]}, klockan ${k||12}`;
     // På framsidan är varje spalt en knapp. Bara durbrickan läses upp.
     const role=home&&ring?'aria-hidden="true"':tap?'role="button" tabindex="0"':'role="img"';
-    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':!home&&!used[ring]&&!vis?'opacity=".3"':""} stroke="${on?"#fff":"#11151f"}" stroke-width="${on?4:2}" stroke-linejoin="round"/>${!ring&&learned(k)&&!on?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${vis?fs:fs*.86}" fill="#161b28" ${out?'opacity=".45"':""}>${label}</text></g>`;
+    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="#11151f" stroke-width="2" stroke-linejoin="round"/>${wait?`<path d="${arc(k,r1+2.5,r2-2.5,1.6)}" fill="none" stroke="#94a1be" stroke-width="1.5" stroke-linejoin="round"/>`:""}${phase==="roll"?`<path class="lit" d="${arc(k,r1,r2,.3)}" fill="${tint(k,ring,true)}" stroke="#11151f" stroke-width="2" opacity="0"/>`:""}${on?sparks(k,r1,r2):""}${!ring&&learned(k)&&home?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${vis?fs:fs*.86}" fill="${home||on||m&&m!=="aim"?"#161b28":"#c5cee2"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
   }
-  if(landed&&mode!=="r")h+=frame(land);
+  if(landed&&/[m23ds]/.test(mode))h+=frame(land);
   $("tiles").innerHTML=h;
   // Den lysande brickan ska ligga över ramen
   const l=$("tiles").querySelector(".on");if(l)$("tiles").append(l);
@@ -252,9 +281,9 @@ function tiles(peek){
     return `<button type="button" class="${w>=0?"w":"b"}" data-p="${p}" style="left:${left}%">${n}</button>`;
   }).join("");
 }
-// Tonartens tangent lyser och nedtryckt så länge kulan ligger där
+// Tonartens tangent lyser och är nedtryckt så länge ljuset är där
 function homeKey(){
-  const h=state[land]?pc(land):-1;
+  const h=state[home5()]?cellPc(home5()):-1;
   [...$("piano").children].forEach((b,p)=>{b.classList.toggle("home",p===h);p===h?b.setAttribute("aria-label",b.textContent+", tonarten"):b.removeAttribute("aria-label")});
 }
 function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","miss");b.classList.add(c);setTimeout(()=>b.classList.remove(c),900)}
@@ -278,7 +307,7 @@ function chord(p,notes=[0,4,7],at=0,happy=false){
 }
 // Fel: två dova toner nedåt, sedan rätt ackord så att örat får med sig svaret
 function oops(){if(sound&&ctx){note(52,0,.13,.35);note(50,.13,.13,.45)}}
-// Kulan spelar en femtonsskala i stället för att klicka
+// Varje bricka som tänds spelar en ton ur en femtonsskala
 function blip(n){if(sound&&ctx)note(72+[0,2,4,7,9][mod(n)%5],0,.035,.3)}
 $("snd").onclick=()=>{
   try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=!sound}catch(e){sound=false}
@@ -289,23 +318,41 @@ $("snd").onclick=()=>{
 const weak=()=>ALL.filter(k=>!learned(k));
 const SETS=[["Lätta",()=>EASY],["Alla",()=>ALL],["Sitter inte än",weak]];
 const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+function points(){
+  const all=x=>[it(x).r||0,it(x).f||0],any=l=>ALL.some(k=>[...l].some(t=>it(k+":"+t).t));
+  $("pts").innerHTML=grid(ALL,[...ackord+"r"],all)+(any("ABCDE")?grid(ALL,[..."ABCDE"],all):"")+(any("xyz")?grid(ALL,[..."xyz"],all,MINOR):"");
+}
+// Framsidan: nivåerna. Framstegen räknas ur samma poäng som resten av spelet.
+let level=-1,seen=[];   // nivåer där förklaringen redan visats
+try{const l=JSON.parse(localStorage.getItem("key-roulette_sett"));if(Array.isArray(l))seen=l}catch(e){}
+const count=([m])=>{const l=ALL.flatMap(k=>expand(m).map(t=>k+":"+t));return [l.filter(sits).length,l.length]};
+function menu(){
+  clearTimeout(timer);
+  screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
+  $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
+  points();scrollTo(0,0);
+}
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b){level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
+let mine=[mode,sel];
+$("own").onclick=()=>{level=-1;[mode,sel]=mine;home();scrollTo(0,0)};
+$("back").onclick=menu;
+const leave=()=>level<0?home():menu();
 function home(){
-  cancelAnimationFrame(raf);
-  screen="home";phase="spin";state={};queue=[];shown.clear();label7={};ang=0;rad=156.5;
+  clearTimeout(timer);
+  screen="home";phase="spin";state={};queue=[];shown.clear();label7={};
   $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
   $("mid").textContent=n;$("mid2").textContent=n===1?"tonart":"tonarter";
-  $("keylab").textContent=l?`${l} av ${n} valda sitter (ljus kant)`:mode==="r"?"Tryck på hjulet: var får kulan landa?":"Tryck på hjulet för att välja tonarter";
+  $("keylab").textContent=l?`${l} av ${n} valda sitter (ljus kant)`:mode==="r"?"Tryck på cirkeln: var får ljuset stanna?":"Tryck på cirkeln för att välja tonarter";
   $("sets").innerHTML=SETS.map(([t,f],i)=>`<button class="chip" type="button" data-i="${i}" ${f().length?"":"disabled"} aria-pressed="${same(f(),sel)}">${t}</button>`).join("");
   const btn=(v,t,sub,on,nr)=>`<button type="button" data-v="${v}" aria-pressed="${on}" ${nr?`aria-label="${t} ${sub}, nummer ${nr}"`:""}>${t}${sub?`<small>${sub}</small>`:""}${nr?`<i>${nr}</i>`:""}</button>`;
   $("modes").innerHTML=PICK.map(([v,sub])=>btn(v,DEG[v],sub,mode.includes(v),mode.indexOf(v)+1)).join("")+btn("alla","Alla","sju",mode.length===6&&!mode.includes("s"),0)+btn("r","Varvet","runt",mode==="r",0);
   $("modelab").innerHTML=mode?"Öva på":"Tryck i den ordning du vill öva";
   $("wipe").disabled=!mode;$("wipe").style.visibility=mode?"":"hidden";$("play").disabled=!mode;
-  const all=x=>[it(x).r||0,it(x).f||0],sec=[..."ABCDE"];
-  $("pts").innerHTML=grid(ALL,[..."4523mdr"],all)+(mode.includes("s")||ALL.some(k=>sec.some(t=>it(k+":"+t).t))?grid(ALL,sec,all):"");
-  place();tiles();
+  points();
+  tiles();
 }
-const choose=()=>{put(PREF,{seq:mode,sel});home()};
+const choose=()=>{mine=[mode,sel];put(PREF,{seq:mode,sel});home()};
 function refocus(q){const e=document.querySelector(q);if(e)e.focus({preventScroll:true})}
 $("sets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.i;sel=[...SETS[i][1]()];choose();refocus(`#sets [data-i="${i}"]`)};
 $("modes").onclick=e=>{
@@ -322,35 +369,37 @@ function toggle(k){
   else {$("keylab").textContent="Minst en tonart måste vara vald.";return}
   choose();
 }
-$("home").onclick=home;
+$("home").onclick=leave;
 function start(){
-  screen="play";spins=0;won=false;game={};state={};shown.clear();rad=156.5;$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
-  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Dra på hjulet för att få i gång kulan";
-  $("intro").hidden=Object.keys(S.items).length>0||!/[45]/.test(mode);
+  screen="play";spins=0;won=false;game={};state={};shown.clear();$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
+  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Tryck på cirkeln för att börja";
+  const old=t=>Object.keys(S.items).some(k=>t.includes(k.slice(-1))),tip=LEVELS[level]||(/[45]/.test(mode)&&LEVELS[0]);
+  $("intro").hidden=!tip||(level<0?expand(tip[0]).every(old):seen.includes(level));if(tip)$("intro").innerHTML=tip[3];
   idle("");
 }
 $("play").onclick=$("again").onclick=start;
-$("tohome").onclick=()=>{$("sum").hidden=true;home()};
+$("tohome").onclick=()=>{$("sum").hidden=true;leave()};
 function summary(){
   $("sumh").textContent=won?(mode==="r"?"Du kan hela cirkeln":"Allt du valde sitter"):"Omgången klar";
   const l=Object.values(game),r=l.reduce((a,x)=>a+x[0],0),f=l.reduce((a,x)=>a+x[1],0);
-  const types=[...(mode.replace("s","ABCDE"))],keys=ALL.filter(k=>types.some(t=>game[k+":"+t]));
+  const types=expand(mode),keys=ALL.filter(k=>types.some(t=>game[k+":"+t]));
   // Många kolumner delas i två tabeller
-  $("sumpts").innerHTML=(types.length>6?[types.filter(t=>!SEC[t]),types.filter(t=>SEC[t])]:[types]).map(c=>grid(keys,c,x=>game[x])).join("");
-  const next=won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":" Rada upp något nytt i menyn."):"";
+  $("sumpts").innerHTML=(types.length>6?[types.filter(t=>!SEC[t]),types.filter(t=>SEC[t])]:[types]).map(c=>grid(keys,c,x=>game[x],mode==="w"?MINOR:KEYS)).join("");
+  const [na,nb]=level<0?[]:count(LEVELS[level]),up=LEVELS[level+1];
+  const next=level>=0?` Nivå ${level+1}: ${na} av ${nb} sitter.${na===nb&&up?` Prova nivå ${level+2}, ${up[1]}.`:""}`:won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":" Rada upp något nytt i menyn."):"";
   $("sumt").textContent=(l.length?`Totalt ${r} rätt och ${f} fel.`:"Du tjuvkikade på alla, så inget räknades.")+next;
   $("sum").hidden=false;$("again").focus();
 }
 let sure=0;
-$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);home()};
+$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);seen=[];put("key-roulette_sett",seen);menu()};
 
 /* spelet */
 let was=false,land=-1,queue=[],peeked=false,spins=0,won=false,asked=[],last="",game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
-const rounds=()=>mode==="r"?1:mode.length>4?3:mode.length>2?5:10;
+const rounds=()=>mode==="r"?1:mode.length>4?3:mode.length>2||mode==="w"?5:10;
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
   const x=queue[0]?land+":"+queue[0].t:last;
-  if(mode!=="r"&&x&&phase!=="roll"&&spins>0){const v=it(x);$("now").innerHTML=`<span class="r"><b>${v.r||0}</b> rätt</span> <span class="f"><b>${v.f||0}</b> fel</span>`}
+  if(mode!=="r"&&x&&phase!=="roll"&&spins>0){const v=mode!=="w"?it(x):[..."xyz"].reduce((a,t)=>{const v=it(land+":"+t);return {r:a.r+(v.r||0),f:a.f+(v.f||0)}},{r:0,f:0});$("now").innerHTML=`<span class="r"><b>${v.r||0}</b> rätt</span> <span class="f"><b>${v.f||0}</b> fel</span>`}
   else if(mode==="r"&&spins){const g=Object.values(game),r=g.reduce((a,x)=>a+x[0],0),f=g.reduce((a,x)=>a+x[1],0);$("now").innerHTML=`<span class="r"><b>${r}</b> rätt</span> <span class="f"><b>${f}</b> fel</span>`}
   else $("now").textContent="";
   const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:rounds(),n=Math.max(0,done);
@@ -370,31 +419,32 @@ function idle(text,cls){
   for(const b of $("piano").children)b.disabled=true;
   $("fb").className="p free "+(cls||"");$("fbt").innerHTML=text;
   // Uppmaningen visas när omgången börjar, och efter varje svar tills man är van
-  if(spins<rounds()&&(!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Dra";$("mid2").textContent="på hjulet"}
-  place();tiles();progress();
+  if(spins<rounds()&&(!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Tryck";$("mid2").textContent="här"}
+  tiles();progress();
 }
 function clear(){
-  if(!Object.keys(state).length)return;
-  state={};label7={};shown.clear();$("mid").textContent="";$("mid2").textContent="";$("fbt").textContent="";rad=156.5;place();tiles();
+  state={};label7={};shown.clear();$("mid").textContent="";$("mid2").textContent="";$("fbt").textContent="";tiles();
 }
-/* dir: 1 medurs, -1 moturs. speed: grader per millisekund från svepet */
-function spin(dir=1,speed=.8){
+/* Brickor tänds slumpvis, allt långsammare, tills ljuset stannar på tonarten.
+   Bara små ytor åt gången och mjuka toningar, så att det glittrar utan att blinka. */
+const STEPS=22;
+function spin(){
   if(phase!=="spin"||screen!=="play")return;
   if(spins>=rounds()){summary();return}
   if(spins)$("intro").hidden=true;
   land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
-  $("spin").hidden=true;$("q").textContent="Kulan rullar …";$("fbt").textContent="";
-  if(calm()){ang=land*30;rad=150;place();stop();return}
-  const turns=speed>1.6?3:speed>.7?2:1,a0=((ang%360)+360)%360,ad=dir*(360*turns+(dir*(land*30-a0)+720)%360);
-  const T=Math.max(1400,Math.min(3200,3*Math.abs(ad)/Math.max(speed,.1)));
-  const s0=performance.now();let tick=null;
-  const f=t=>{
-    const p=Math.max(0,Math.min(1,(t-s0)/T)),e=1-(1-p)**3,q=Math.max(0,(p-.68)/.32);
-    ang=a0+ad*e;rad=156.5-6.5*q+Math.abs(Math.sin(q*9))*6*(1-q);
-    const n=Math.floor(ang/30);if(n!==tick){tick=n;blip(n)}
-    if(p<1){place();raf=requestAnimationFrame(f)}else{ang=land*30;place();stop()}
+  $("spin").hidden=true;$("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
+  if(calm()){stop();return}
+  const goal=home5(),lits=c=>document.querySelector(`.tile[data-k="${c}"] .lit`),n=mode==="w"?1:0;let i=0,prev=-1;
+  const light=c=>{const d=i/STEPS;lits(c).animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:500+700*d,easing:"ease-out"})};
+  const step=()=>{
+    if(i>=STEPS){stop();return}
+    // Först glittrar hela cirkeln, på slutet bara ringen där det ska stanna
+    const late=i>STEPS*.6;let c;do c=late?n*12+Math.floor(Math.random()*12):Math.floor(Math.random()*36);while(c===prev||c===goal&&late);
+    prev=c;light(c);if(!late)light((c+7+Math.floor(Math.random()*22))%36);blip(c%12);i++;
+    timer=setTimeout(step,70+250*(i/STEPS)**2.4);
   };
-  raf=requestAnimationFrame(f);
+  step();
 }
 // Vilken sekundärdominant: de som inte sitter kommer oftare
 function secondary(k){
@@ -404,73 +454,57 @@ function secondary(k){
   return l[i];
 }
 function stop(){
-  state={[land]:"land"};label7={};phase="ask";was=allDone();
-  queue=mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[...mode].map(x=>{const t=x==="s"?secondary(land):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
+  state={[home5()]:"land"};label7={};phase="ask";was=allDone();
+  queue=mode==="w"?[..."yzx"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[...mode].map(x=>{const t=x==="s"?secondary(land):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
   asked=queue.map(c=>c.t);
   $("piano").classList.remove("off");for(const b of $("piano").children)b.disabled=false;
   // Hjälptexten visas bara tills du svarat på den sortens fråga en gång
   const done=Object.keys(S.items),knows=re=>done.some(k=>re.test(k));
-  $("fb").className="p";$("fbt").textContent=mode==="r"?(knows(/r$/)?"":"Vilken tonart lyser? Svara på pianot eller välj en annan bricka."):queue[0].aim!=null&&!knows(/[A-E]$/)?"Hitta dominanten till ackordet som lyser.":knows(/./)?"":"Tryck på rätt tangent.";
-  chord(pc(land));ask();progress();
+  $("fb").className="p";$("fbt").textContent=mode==="r"?(knows(/r$/)?"":"Vilken tonart lyser? Svara på pianot eller välj en annan bricka."):mode==="w"?(knows(/[xyz]$/)?"":"Tryck på en av de tre tonarterna."):queue[0].aim!=null&&!knows(/[A-E]$/)?"Hitta dominanten till ackordet som lyser.":knows(/./)?"":"Tryck på rätt tangent.";
+  mode==="w"?chord(cellPc(home5()),[0,3,7]):chord(pc(land));ask();progress();
 }
 function ask(){
-  const c=queue[0];peeked=false;$("help").disabled=false;
+  const c=queue[0];if(mode!=="w"||queue.length===3)peeked=false;$("help").disabled=false;
   $("q").textContent=c.t==="r"?"Vilken är den lysande brickan?":/[m23]/.test(c.t)?`Vilken moll är ${DEG[c.t]} i ${KEYS[land]}?`:c.t==="d"?`Vilken dim är ${DEG.d} i ${KEYS[land]}?`:`Vad är ${DEG[c.t]} i ${KEYS[land]}?`;
   $("mid").textContent=c.t==="r"?"":DEG[c.t];$("mid2").textContent=c.t==="r"?"":`i ${KEYS[land]}?`;
+  if(mode==="w"){$("q").textContent=`Var hör ${MINOR[land]} hemma? ${4-queue.length} av 3`;$("mid").textContent=MINOR[land];$("mid2").textContent=queue.length===3?"hör till?":`${queue.length} kvar`}
   tiles();
 }
 function answer(p){
   if(phase!=="ask")return;
-  const c=queue.shift(),good=p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
+  const hit=mode==="w"?queue.findIndex(x=>p===pc(x.k)):0,c=queue.splice(Math.max(0,hit),1)[0],good=hit>=0&&p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
   if(!good||!peeked){v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++}
   v.t=Date.now();S.items[key]=v;put(KEY,S);
+  if(level>=0&&!seen.includes(level)){seen.push(level);put("key-roulette_sett",seen)}
   last=key;
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
   state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
+  const cadence=mode==="25"&&level>=0&&!queue.length;
   const N=n=>n+"-dur",goal=SEC[c.t]&&!queue.some(x=>x.k===c.aim),prev=mod(c.k-1);
   const msg=`<em>${good?"Rätt!":"Inte riktigt."}</em> `+(c.t==="r"
     ?`Det är ${c.k===6?"F♯-dur (eller G♭)":N(KEYS[c.k])}.${state[prev]?`<br>Den är dominant i ${N(KEYS[prev])}.`:""}`
-    :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>Den kallas ${NAME[c.t]||"secondary dominant"}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}.`);
+    :mode==="w"?`${MINOR[land]}${chordName(c.k,ROLE[c.t][0])===MINOR[land]?"":` (${chordName(c.k,ROLE[c.t][0])})`} är ${DEG[ROLE[c.t][0]]} i ${N(KEYS[c.k])}.<br>Där kallas den ${NAME[ROLE[c.t][0]]}.`
+    :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>${cadence?`ii–V–I: ${chordName(land,"2")} – ${chordName(land,"5")} – ${KEYS[land]}`:`Den kallas ${NAME[c.t]||"secondary dominant"}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}`}.`);
   if(!good)oops();
   chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.45,good);
+  // Nivå 6: hela följden spelas när både ii och V är besvarade
+  if(cadence){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
   won=won||(!was&&allDone());
   $("mid").textContent="";$("mid2").textContent=mode==="r"?"Klart":"";
-  $("q").textContent=mode==="r"?"Varvet är klart":mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
+  $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
   idle(msg,good?"ok":"bad");
 }
 $("spin").onclick=()=>spin();
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
 $("help").onclick=()=>{if(phase!=="ask")return;peeked=true;tiles(true);$("fb").className="p";$("fbt").textContent="Räknas inte den här gången, men svara ändå."};
 
-/* svep: kulan följer fingret och rullar vidare i samma riktning */
-const ring=$("ring");let drag=null,swiped=false;
-const pointer=e=>{const r=ring.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
-ring.addEventListener("pointerdown",e=>{
-  swiped=false;
-  if(screen!=="play"||phase!=="spin"||drag||e.button>0)return;
-  cancelAnimationFrame(raf);
-  drag={id:e.pointerId,a:pointer(e),x:e.clientX,y:e.clientY,on:false,log:[]};
-});
-addEventListener("pointermove",e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  if(!drag.on){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
-    drag.on=true;swiped=true;clear();drag.a=pointer(e);
-  }
-  const a=pointer(e),d=((a-drag.a)%360+540)%360-180;drag.a=a;ang+=d;place();
-  drag.log.push([e.timeStamp,d]);while(drag.log.length>1&&e.timeStamp-drag.log[0][0]>90)drag.log.shift();
-});
-function release(e){
-  if(!drag||e.pointerId!==drag.id)return;
-  const d=drag;drag=null;if(!d.on)return;
-  const l=d.log.filter(x=>e.timeStamp-x[0]<120),v=l.length?l.reduce((a,x)=>a+x[1],0)/Math.max(16,e.timeStamp-l[0][0]):0;
-  if(Math.abs(v)>.12&&e.type==="pointerup"){spin(Math.sign(v),Math.abs(v));return}
-  $("q").textContent=$("fbt").textContent="Dra lite snabbare.";
-}
-addEventListener("pointerup",release);addEventListener("pointercancel",release);
+/* tryck på cirkeln tänder brickorna. Ett drag fungerar också. */
+const ring=$("ring");let used=false;
+ring.addEventListener("pointerdown",()=>{used=false});
+ring.addEventListener("pointerup",e=>{if(screen==="play"&&phase==="spin"&&e.button<1){used=true;spin()}});
 function tap(e){
-  if(swiped){swiped=false;return}
+  if(used){used=false;return}
   const g=e.target.closest(".tile");
   if(screen==="home"){if(g){const k=+g.dataset.k%12;toggle(k);if(e.type==="keydown")refocus(`.tile[data-k="${k}"]`)}return}
   if(phase==="spin"){spin();return}
@@ -479,14 +513,14 @@ function tap(e){
   if(i>0){queue=[...queue.slice(i),...queue.slice(0,i)];const p=peeked;ask();peeked=p}
 }
 ring.addEventListener("click",tap);
-ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}});
+ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();used=false;tap(e)}});
 
-home();
+menu();
 if("serviceWorker" in navigator){
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js").catch(()=>{});
   // Ny version hämtad: ladda om, men aldrig mitt i ett spel
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&screen==="home")location.reload()});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&screen!=="play")location.reload()});
 }
 }
 </script>

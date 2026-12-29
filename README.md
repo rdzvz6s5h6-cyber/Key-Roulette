@@ -1,9 +1,9 @@
 # Key Roulette
 
-Ett litet spel för att lära sig kvintcirkeln utan piano. Rulla kulan, se var kulan landar och gissa de dolda brickorna.
+Ett litet spel för att lära sig kvintcirkeln utan piano. Brickorna lyser upp, stannar på en tonart och du gissar de dolda ackorden.
 
 Öppna sidan på mobilen med nät en gång och lägg den på hemskärmen. Sedan startar den även utan nät. Framstegen sparas på enheten.
 
-Dra på hjulet eller tryck på det för att få i gång kulan. Dur ligger ytterst, sedan moll, och dim innerst. En ram visar tonartens sju ackord. På framsidan väljer du tonarter och vad du vill öva på.
+Tryck på cirkeln för att börja. Dur ligger ytterst, sedan moll, och dim innerst. En ram visar tonartens sju ackord. Framsidan har sju nivåer, alla öppna från start. Under Egen övning väljer du tonarter och ackord själv.
 
 Allt ligger i `index.html`. Det finns inget byggsteg.
