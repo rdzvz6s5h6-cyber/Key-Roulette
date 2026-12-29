@@ -543,8 +543,6 @@ function tileChord(c){
   if(label7[c])chord(pc(c%12),[0,4,7,10]);
   else chord(cellPc(c),[[0,4,7],[0,3,7],[0,3,6]][Math.floor(c/12)]);
 }
-// Varje bricka som tänds spelar en ton ur en femtonsskala
-function blip(n){if(sound&&ctx)note(72+[0,2,4,7,9][mod(n)%5],0,.035,.3)}
 $("snd").onclick=()=>{
   sound=!sound;try{localStorage.setItem("key-roulette_ljud",sound?"på":"av")}catch(e){}
   wake();$("snd").setAttribute("aria-checked",sound);chord(0);
@@ -1061,9 +1059,9 @@ function spin(){
     if(i>=STEPS){ // sista brickan tänds och ligger kvar
       lits(goal).animate([{opacity:0},{opacity:1}],{duration:450,easing:"ease-out",fill:"forwards"});
       timer=setTimeout(stop,650);return}
-    // Först glittrar hela cirkeln, på slutet bara ringen där det ska stanna
+    // Tyst medan brickorna lyser (Elias): ackordet hörs först när ljuset stannar. Först glittrar hela cirkeln, på slutet bara ringen där det ska stanna
     const late=i>STEPS*.6;let c;do c=late?n*12+Math.floor(Math.random()*12):Math.floor(Math.random()*36);while(c===prev||c===goal&&late);
-    prev=c;light(c);if(!late)light((c+7+Math.floor(Math.random()*22))%36);blip(c%12);i++;
+    prev=c;light(c);if(!late)light((c+7+Math.floor(Math.random()*22))%36);i++;
     timer=setTimeout(step,70+250*(i/STEPS)**2.4);
   };
   step();
