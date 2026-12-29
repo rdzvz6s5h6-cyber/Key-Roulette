@@ -11,7 +11,11 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#11151f;--card:#1b2130;--line:#323b50;--ink:#eef0f4;--dim:#a9b2c6;--lamp:#ffcf96;--dark:#161b28;--ok:#a3dfbd;--bad:#f4aaa8;--font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Temat. En färg har ett enda jobb:
+   go = huvudknappen, högst en per skärm. tap = allt annat man kan trycka på. on = valt.
+   status = framsteg, aldrig en knapp. ink och dim = information, alltid utan ruta.
+   ok och bad = rätt och fel. På hjulet är vit glittrande bricka frågan. */
+:root{--go:#ffcf96;--tap:#2b3550;--edge:#4d5b7c;--on:#dde5fb;--status:#8db8ec;--track:#ffffff1f;--ink:#eef0f4;--dim:#b3bccf;--ok:#a3dfbd;--bad:#f4aaa8;--bg:#11151f;--box:#1c2333;--line:#323b50;--dark:#161b28;--font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -22,28 +26,31 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring{display:none!important}
 .brand{font:700 clamp(28px,8.4vw,38px)/1.2 var(--font);letter-spacing:-.01em;margin:-6px 0 0;text-align:center}
 .name{margin:4px 0 0;text-align:center;font-weight:600;font-size:14px;color:var(--dim)}
-.tip{margin:2px auto 4px;padding:8px 16px;border-radius:14px;background:var(--lamp);color:var(--dark);font-weight:600}
+.tip{margin:10px 2px 0;font-size:18px;font-weight:700;line-height:1.3}
 header{display:flex;gap:8px;align-items:center}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#ffffff0d;font-weight:600;font-size:15px}
+.chip,.lvl,.seg button,#listen button,#day,summary{border:1px solid var(--edge);background:var(--tap)}
+.chip:active,.lvl:active,.seg button:active,#listen button:active,#day:active,summary:active{background:var(--edge);transform:scale(.98)}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;font-size:15px}
+.back::before{content:"‹";margin-right:7px;font-size:20px;line-height:1}
+.chip.small{position:relative;min-height:32px;padding:0 12px;margin:-2px 0;font-size:14px}.chip.small::after{content:"";position:absolute;inset:-7px -4px}
 .chip:disabled{opacity:.4;cursor:default}
-.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:var(--dark)}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--dark)}
 #home{margin-right:auto}
 #q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
-#rad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:5px;margin:-2px 0}#rad i{border-radius:3px;background:#ffffff14;transition:background .3s}#rad .y{background:var(--lamp)}
+#rad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:5px;margin:-2px 0}#rad i{border-radius:3px;background:var(--track);transition:background .3s}#rad .y{background:var(--status)}
 #me{display:flex;align-items:center;gap:14px;padding:2px 4px 6px}#me svg{flex:none;width:76px;height:76px}#me>div,#cheer .track{flex:1}
 .who{font-size:19px;font-weight:700;line-height:1.25}.sub{font-size:14px;line-height:1.35;color:var(--dim)}
-.meter{height:6px;margin-top:7px;border-radius:3px;background:#ffffff1c;overflow:hidden}.meter i{display:block;height:100%;background:var(--lamp);border-radius:3px}
+.meter{height:6px;margin-top:7px;border-radius:3px;background:var(--track);overflow:hidden}.meter i{display:block;height:100%;background:var(--status);border-radius:3px}
 #cheer{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
-#cheer>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:#222a3b;border:1px solid var(--line);text-align:center}
+#cheer>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:var(--box);border:1px solid var(--line);text-align:center}
 #cheer svg{width:132px;height:132px}#cheer h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#cheer p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}#cheer .two{display:flex;gap:10px}#cheer .two .go{font-size:17px;padding:0 6px}
-#day{width:100%;padding:14px 16px;border:1.5px solid var(--lamp);border-radius:18px;background:#ffcf961a;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--lamp);color:var(--dark)}#day.done em{background:none;box-shadow:inset 0 0 0 1.5px var(--lamp);color:var(--lamp)}
+#day{width:100%;padding:14px 16px;border-radius:18px;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--go);color:var(--dark)}#day.done em{background:none;color:var(--ink);padding-right:0}#day.done em::after{content:"›";margin-left:8px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
-#card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:#222a3b;border:1px solid var(--line)}
-#card h2{margin:0 0 12px;font-size:23px;line-height:1.2}#card h3{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--lamp)}#card p{margin:0;font-size:16px;line-height:1.42}
+#card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:var(--box);border:1px solid var(--line)}
+#card h2{margin:0 0 12px;font-size:23px;line-height:1.2}#card h3{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--dim)}#card p{margin:0;font-size:16px;line-height:1.42}
 #card .go{width:100%;min-height:52px;margin-top:18px}
-#listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
-#info{min-height:44px;margin:-10px 0;font-weight:600;font-size:15px}
+#listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
 #ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .play{height:100vh;height:var(--vh,100dvh)}
 .home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
@@ -63,26 +70,26 @@ header{display:flex;gap:8px;align-items:center}
 .rowx{display:flex;gap:8px}.rowx .chip{flex:1;padding:0 6px}
 .seg button:last-child{grid-column:span 2}
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#modebar{display:flex;align-items:center;gap:10px;margin:-4px 0 -8px}#modelab{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg button{position:relative;line-height:1.15;padding:0 3px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:600}
+#modebar{display:flex;align-items:center;gap:10px;margin:0 0 2px}#modelab{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button{position:relative;line-height:1.15;padding:0 3px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;font-weight:600}
 .seg small{display:block;font-size:13px;font-weight:500;opacity:.75}
-.seg i{position:absolute;top:-5px;right:-3px;border:1px solid var(--lamp);line-height:18px!important;min-width:20px;height:20px;border-radius:10px;background:var(--dark);color:var(--lamp);font:700 13px/20px var(--font)}
+.seg i{position:absolute;top:-5px;right:-3px;border:1px solid var(--status);line-height:18px!important;min-width:20px;height:20px;border-radius:10px;background:var(--dark);color:var(--status);font:700 13px/20px var(--font)}
 .go:disabled{opacity:.45;cursor:default}
-.go{min-height:58px;border:0;border-radius:16px;background:var(--lamp);color:var(--dark);font-weight:700;font-size:20px}
-.go:active{transform:translateY(1px)}
+.go{min-height:58px;border:0;border-radius:16px;background:var(--go);color:var(--dark);font-weight:700;font-size:20px}
+.go:active{transform:scale(.98);filter:brightness(.88)}.go.alt{background:var(--tap);color:var(--ink);border:1px solid var(--edge)}
+#ring.free #hub circle{fill:var(--go)}#ring.free #hub text{fill:var(--dark)}#ring.free #hub:active circle{filter:brightness(.88)}
 #play{margin-top:8px}
 #ownh{font-size:18px;margin:0 0 0 4px}
 #levels{display:grid;gap:8px;margin-top:6px}
-.lvl{width:100%;min-height:64px;padding:9px 14px 9px 10px;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.lvl i{flex:none;width:34px;height:34px;border-radius:17px;font:700 16px/34px var(--font);text-align:center;color:var(--dark);background:var(--c,#a9b2c6)}
+.lvl{width:100%;min-height:64px;padding:9px 14px 9px 10px;display:flex;align-items:center;gap:12px;text-align:left;border-radius:16px}.lvl::after{content:"›";margin-left:-4px;font-size:22px;color:var(--dim)}
+.lvl i{flex:none;width:26px;font:700 20px/1.2 var(--font);text-align:center;color:var(--c,var(--dim))}
 .lvl span{flex:1}.lvl b{display:block;font-size:17px;line-height:1.25}.lvl small{display:block;font-size:14px;line-height:1.35;color:var(--dim)}
-.lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl.done em{color:var(--ok)}
-#own{background:none;border-style:dashed}
+.lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl em.some{color:var(--status)}
 #fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
 .pts table{width:100%;table-layout:fixed;border-spacing:3px;margin:0 -3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .pts th{font-weight:600;color:var(--dim);padding:2px 0}.pts tbody th{color:var(--ink);font-size:17px}.pts th:first-child{width:32px;text-align:left}
-.pts td{height:32px;text-align:center;border-radius:7px;background:#ffffff0b;white-space:nowrap;color:#ffffff40}.pts td.sit{box-shadow:inset 0 0 0 2px var(--lamp)}
+.pts td{height:32px;text-align:center;border-radius:7px;background:#ffffff0b;white-space:nowrap;color:#ffffff40}.pts td.sit{box-shadow:inset 0 0 0 2px var(--status)}
 .pts .z{opacity:.35}
 .pts .r{color:var(--ok);font-weight:700}.pts .f{color:var(--bad);font-weight:700;margin-left:5px}
 #fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
@@ -92,14 +99,13 @@ header{display:flex;gap:8px;align-items:center}
 #piano button{position:absolute;top:0;padding:0 0 9px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;border:1px solid var(--bg);border-radius:0 0 8px 8px;user-select:none;-webkit-user-select:none}
 #piano .w{height:100%;width:14.2857%;background:#eceae4;color:var(--dark);font-size:17px}
 #piano .b{height:60%;width:10.4%;background:#2b3346;z-index:1;font-size:14px;line-height:1.2;text-align:center}
-#piano .home{background:var(--key,var(--lamp));color:var(--dark);transform:translateY(3px);box-shadow:inset 0 5px 5px -3px #0007}
+#piano .home{background:var(--key,var(--on));color:var(--dark);transform:translateY(3px);box-shadow:inset 0 5px 5px -3px #0007}
 #piano .hit{background:var(--ok);color:var(--dark)}#piano .miss{background:var(--bad);color:var(--dark)}
 #piano .hit::before,#piano .miss::before{content:"✓";position:absolute;left:0;right:0;bottom:36px;text-align:center;font-size:20px}#piano .miss::before{content:"✕"}#piano .b::before{bottom:auto!important;top:3px;font-size:15px!important}
 #snd{display:flex;align-items:center;gap:8px}#snd i{width:36px;height:22px;border-radius:11px;background:#465069;position:relative;transition:background .15s}#snd i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff;transition:transform .15s}#snd[aria-checked=true] i{background:var(--ok)}#snd[aria-checked=true] i::after{transform:translateX(14px)}
-details{border-top:1px solid #ffffff1c;color:var(--dim)}
-summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
+details{color:var(--dim)}details p{padding:0 2px}details[open] summary{margin-bottom:12px}
+summary{min-height:48px;padding:0 14px;border-radius:14px;color:var(--ink);display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
 details p{margin:0 0 12px}
-.link{background:none;border:0;padding:0;min-height:44px;color:var(--dim);text-decoration:underline}
 @media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
 @media(orientation:landscape) and (max-height:520px){
 #app:not(.menu){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
@@ -120,18 +126,18 @@ details p{margin:0 0 12px}
   <h1 class="brand m">Lär dig kvintcirkeln</h1>
   <div id="me" class="m"></div>
   <button id="day" class="m" type="button"></button>
-  <p class="tip m">Välj en nivå som passar dig.</p>
+  <h2 class="tip m">Välj en nivå som passar dig.</h2>
   <div id="levels" class="m"></div>
   <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small></span></button>
 
-  <header class="h"><button class="chip" id="back" type="button">Nivåer</button><h2 id="ownh">Egen övning</h2></header>
+  <header class="h"><button class="chip back" id="back" type="button">Nivåer</button><h2 id="ownh">Egen övning</h2></header>
 
   <header class="p">
-    <button class="chip" id="home" type="button">Meny</button>
+    <button class="chip back" id="home" type="button">Meny</button>
     <button class="chip" id="help" type="button" aria-pressed="false">Stöd</button>
     <button class="chip" id="snd" type="button" role="switch" aria-checked="true">Ljud<i></i></button>
   </header>
-  <div id="score" class="p"><span id="nth"></span><button class="link" id="info" type="button">Förklaring</button><span id="now"></span></div>
+  <div id="score" class="p"><span id="nth"></span><button class="chip small" id="info" type="button">Förklaring</button><span id="now"></span></div>
   <div id="rad" class="p" role="img"></div>
   <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
   <h2 id="q" class="p" aria-live="polite"></h2>
@@ -140,7 +146,7 @@ details p{margin:0 0 12px}
 
   <div class="lab h" id="keylab">Tryck på cirkeln för att välja tonarter</div>
   <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
-  <div class="lab h" id="modebar"><span id="modelab" aria-live="polite"></span><button class="link" id="wipe" type="button">Rensa</button></div>
+  <div class="lab h" id="modebar"><span id="modelab" aria-live="polite"></span><button class="chip small" id="wipe" type="button">Rensa</button></div>
   <div class="seg h" id="modes" role="group" aria-labelledby="modelab"></div>
   <button class="go h" id="play" type="button">Spela</button>
   <details class="m" id="pdet">
@@ -162,7 +168,7 @@ details p{margin:0 0 12px}
     <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. Svarar du rätt men långsamt kommer det också tillbaka, tills du svarar på under tre sekunder. Svar med Stöd räknas som rätt, men då mäts ingen tid. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
     <p><b>♯ eller ♭:</b> de svarta tangenterna byter namn efter tonarten. Till höger på cirkeln används ♯, till vänster ♭, så att varje bokstav bara finns en gång i skalan. I C-dur står båda namnen.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
-    <button class="link" id="reset" type="button">Nollställ framsteg</button>
+    <button class="chip" id="reset" type="button">Nollställ framsteg</button>
   </details>
 
   <div id="fb" class="p" role="status"><span id="fbt"></span></div>
@@ -175,7 +181,7 @@ details p{margin:0 0 12px}
   <div id="cheerme"></div>
   <h2 id="cheerh"></h2>
   <div id="cheert"></div>
-  <div class="two"><button class="go" id="more" type="button" hidden>10 till</button><button class="go" id="onward" type="button">Fortsätt</button></div>
+  <div class="two"><button class="go alt" id="more" type="button" hidden>10 till</button><button class="go" id="onward" type="button">Fortsätt</button></div>
 </div></section>
 
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth" hidden><div id="card">
@@ -281,7 +287,7 @@ $("ring").innerHTML=`<defs><radialGradient id="w"><stop stop-color="#fff" stop-o
 <g id="tiles"></g>
 <g id="wash" clip-path="url(#disc)" pointer-events="none">${WASH.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${c})"/>`).join("")}</g>
 <g id="hub"><circle cx="180" cy="180" r="48" fill="#11151f"/>
-<text id="mid" x="180" y="182" font-size="31" fill="#fff"></text><text id="mid2" x="180" y="207" font-size="20" fill="#ffcf96"></text></g>`;
+<text id="mid" x="180" y="182" font-size="31" fill="#fff"></text><text id="mid2" x="180" y="207" font-size="20" fill="#b3bccf"></text></g>`;
 let timer=0;
 let label7={}; // namn på brickor som bara gäller den här tonarten
 let screen="home",phase="spin",state={},shown=new Set(); // state: bricka -> "land" | "ok" | "bad"
@@ -326,7 +332,7 @@ function tiles(){
   }
   if(help&&b!=null)h+=frame(b);
   $("tiles").innerHTML=h;
-  if(landed){const c=base(),t=tint(c%12,Math.floor(c/12),true);$("piano").style.setProperty("--key",t);$("mid2").setAttribute("fill",t)}else $("mid2").setAttribute("fill","#ffcf96");
+  if(landed){const c=base(),t=tint(c%12,Math.floor(c/12),true);$("piano").style.setProperty("--key",t);$("mid2").setAttribute("fill",t)}else $("mid2").setAttribute("fill","#b3bccf");
   // Den lysande brickan ska ligga över ramen
   const l=$("tiles").querySelector(".on");if(l)$("tiles").append(l);
 }
@@ -416,7 +422,7 @@ const count=([m])=>{const l=ALL.flatMap(k=>expand(m).map(t=>k+":"+t));return [l.
 function menu(){
   clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;daily=null;
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
-  $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
+  $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
   showMe();showDay();points();scrollTo(0,0);
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
