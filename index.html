@@ -44,7 +44,7 @@ header{display:flex;gap:8px;align-items:center}
 #cheer,#hello{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #cheer>div,#hello>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:var(--box);border:1px solid var(--line);text-align:center}
 #cheer{padding:12px 16px}#cheer>div{max-height:100%;padding:16px 18px 18px;display:flex;flex-direction:column}#cheer svg{display:block;margin:0 auto;width:76px;height:76px}#cheert{overflow:auto;min-height:0}
-#cheert .big{font-weight:700;color:var(--status)}#cheert .grp{text-align:left;margin-top:12px;line-height:1.4}#cheert .grp div{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-left:32px;font-size:15px;white-space:nowrap}#cheert .grp b{white-space:nowrap}#cheert .grp small{line-height:1.25}#cheert .sit+b{color:var(--ok)}#cheert .way+b{color:var(--way)}#cheert .bad+b{color:var(--bad)}#cheert h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:16px}#cheert h3 small{font-weight:500;font-size:13px;color:var(--dim)}#cheert .over{margin-top:12px;font-size:14px;color:var(--dim)}
+#cheert .big{font-weight:700;color:var(--status)}#cheert .grp{text-align:left;margin-top:12px;line-height:1.4}#cheert .grp div{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-left:32px;font-size:15px;white-space:nowrap}#cheert .grp b{white-space:nowrap}#cheert .grp small{line-height:1.25}#cheert .sit+b{color:var(--ok)}#cheert .way+b{color:var(--way)}#cheert .bad+b{color:var(--bad)}#cheert h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:16px}#cheert h3 small{font-weight:500;font-size:13px;color:var(--dim)}#cheert .over b{color:var(--ink)}#cheert .over{text-wrap:balance;margin-top:12px;font-size:14px;color:var(--dim)}
 .mark{flex:none;width:24px;height:24px;border-radius:7px;font-style:normal;font-weight:700;text-align:center;line-height:22px;font-size:14px;border:1px solid var(--edge);background:var(--tap);color:var(--dark)}#hello svg{display:block;width:min(56%,30vh);margin:0 auto}#hello ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;text-align:left;display:grid;gap:10px}#hello li{counter-increment:s;display:flex;gap:12px;align-items:baseline;line-height:1.35}#hello li::before{content:counter(s);font-weight:700;font-size:20px;color:var(--status);width:14px;flex:none}#cheer h2,#hello h2{margin:4px 0 6px;font-size:26px;line-height:1.2}#hello h2{font-size:24px;margin-top:10px}#hello .go{width:100%;min-height:52px;margin-top:18px}#cheer p,#hello p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}.two{display:flex;gap:10px}.two .go{flex:1;font-size:17px;padding:0 6px}#hello .note{font-size:14px;margin:14px 0 0}#test{min-height:56px;padding-left:14px;margin:6px 0 2px}#app.testing #info,#app.testing #help{visibility:hidden}#cheert .area{display:flex;align-items:center;gap:10px;margin-top:9px;text-align:left}#cheert .area span{flex:1}#cheert .area small{color:var(--dim);font-size:14px;white-space:nowrap}
 #day{width:100%;padding:14px 16px;border-radius:18px;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--go);color:var(--dark)}#day.done em{background:none;color:var(--ink);padding-right:0}#day.done em::after{content:"›";margin-left:8px}
 /* Dra nedåt för att ladda om */
@@ -654,7 +654,7 @@ function start(){
   if(!seen[runKey()]&&!(daily&&daily.test))sheet(true);
 }
 /* dagens övning: tio frågor som spelet väljer */
-const DAYTEXT=["Svaret på tio korta frågor. Spelet väljer dem efter vad du är på väg att kunna.","V ligger ett steg medurs och IV ett steg moturs. När något nytt kommer får du en ledtråd.","Lite varje dag fastnar bättre än mycket på en gång."];
+const DAYTEXT=["Svaret på tio korta frågor. Spelet väljer dem: mest det som var svårt och nytt, och alltid något du redan kan.","V ligger ett steg medurs och IV ett steg moturs. När något nytt kommer får du en ledtråd.","Lite varje dag fastnar bättre än mycket på en gång."];
 const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 let day={days:{},open:null,ms:0}; // days: datum -> antal frågor, open: påbörjad övning, ms: tid för tio frågor senast
 try{const o=JSON.parse(localStorage.getItem("key-roulette_dag"));if(o&&o.days)day={days:o.days,open:o.open||null,ms:+o.ms||0}}catch(e){}
@@ -672,28 +672,34 @@ if(!recent){ // svar från tiden före räkningen: de två senaste för varje ac
 // 0 till 1. Få svar ger låg siffra, så en nivå räknas som bra först när den har gått bra flera gånger.
 const strong=i=>recent[i].reduce((a,g)=>a+(g?g===1?.5:0:1),0)/Math.max(8,recent[i].length);
 function recall(t,g,n=1){const i=areaOf(t);recent[i]=[...recent[i],...Array(n).fill(g)].slice(-12);put("key-roulette_niva",recent)}
-function planDay(skip=[]){
+/* Läget för ett ackord, samma tre grupper som i summeringen: 0 trygg, 1 på väg, 2 träna mer, -1 inte provat */
+const stand=k=>{const v=it(k);return !v.t?-1:!/1$/.test(v.h)||unsure(k)?2:sits(k)||last(k)&&last(k)<TIME.know?0:1};
+const MIX={hard:4,safe:2}; // av tio frågor: högst fyra som var svåra, och två trygga för variation. Resten är på väg eller nytt.
+function planDay(){
   // En fråga är [spalt, läge, ackordtyp]. Varje fråga har ett svar, så att tio frågor alltid ger tio svar.
   const q=(k,t)=>[k,SEC[t]?"s":ROLE[t]?"w":t,t],keys=([,,t],k)=>[k+":"+t];
   const stages=["54","23m","d","xyz","ABCDE"].map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t))));
-  const seenQ=new Set(skip.map(String)),of=x=>keys(x,x[0]);
-  const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()].filter(x=>!seenQ.has(String(x)));
-  const tried=x=>of(x).some(i=>it(i).t),known=x=>of(x).every(sits),time=x=>Math.min(...of(x).map(i=>it(i).t));
-  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),bad=x=>missed(x)?2:of(x).some(unsure)?1:0,near=x=>Math.min(3,...of(x).map(streak)),lag=x=>of(x).some(slow);
-  const learn=shuffle(all.filter(x=>tried(x)&&!known(x))).sort((a,b)=>bad(b)-bad(a)||near(b)-near(a));
-  const old=all.filter(known).sort((a,b)=>lag(b)-lag(a)||time(a)-time(b));
+  const of=x=>keys(x,x[0]);
+  const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()];
+  const tried=x=>of(x).some(i=>it(i).t),time=x=>Math.min(...of(x).map(i=>it(i).t));
+  const is=(n,l=all)=>l.filter(x=>stand(of(x)[0])===n),near=x=>Math.min(3,...of(x).map(streak));
+  const learn=shuffle(is(1)).sort((a,b)=>near(b)-near(a)),old=is(0).sort((a,b)=>time(a)-time(b));
+  const hard=shuffle(is(2,stages.flat())).sort((a,b)=>time(b)-time(a)); // de senaste först
   // Nytt: först resten av den lägsta påbörjade nivån, lätta tonarter före svåra
-  const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x)&&!seenQ.has(String(x)))).sort((a,b)=>easy(a)-easy(b));
+  const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x))).sort((a,b)=>easy(a)-easy(b));
   const out=[],add=(l,n)=>{for(const x of l){if(n<=0||out.length>=10)break;if(!out.some(y=>String(y)===String(x))){out.push(x);n--}}};
   // Hur frågorna delas: nivån man är på får flest. Ju bättre den går, desto fler från nästa. Det som redan går bra repeteras lite.
   const S5=stages.map((_,i)=>strong(i)),now=S5.findIndex(v=>v<GOOD),share=stages.map(()=>0);
   if(now<0)share.fill(2);
-  else{const back=now?2:0,next=now<4&&S5[now]>=.4?Math.round(5*S5[now]):0;share[now]=10-back-next;if(next)share[now+1]=next;
-    for(let i=0;i<back;i++)share[[...Array(now).keys()].sort((a,b)=>S5[a]-S5[b])[i%now]]++}
-  add(learn.filter(x=>missed(x)&&!stages.some((st,i)=>share[i]&&st.some(y=>String(y)===String(x)))),1);   // en miss från en annan nivå
+  else{const next=now<4&&S5[now]>=.4?Math.round(5*S5[now]):0;share[now]=10-next;if(next)share[now+1]=next}
+  // Svårt från en nivå långt fram tar en plats, så att det inte blir för tungt
+  const far=x=>now>=0&&areaOf(x[2])>now+1;
+  add(hard.filter(x=>!far(x)),MIX.hard);if(out.length<MIX.hard)add(hard.filter(far),1);
+  add(old,MIX.safe);
+  const room=10-out.length;share.forEach((n,i)=>{share[i]=Math.round(n*room/10)});
   stages.forEach((st,i)=>{const have=l=>l.filter(x=>st.some(y=>String(y)===String(x))),n=share[i],a=have(learn),before=out.length;
-    if(!n)return;add(a,Math.ceil(n*.6));const left=()=>n-(out.length-before);add(i<now||now<0?have(old):fresh(st),left());add(a,left());add(fresh(st),left());add(have(old),left())});
-  add(learn,10);add(fresh(stages[Math.max(0,now)]),10);add(old,10);add(shuffle([...stages[0]]),10);
+    if(!n)return;add(a,Math.ceil(n*.6));const left=()=>n-(out.length-before);add(fresh(st),left());add(a,left())});
+  add(learn,10);add(fresh(stages[Math.max(0,now)]),10);if(now>=0&&now<4)add(fresh(stages[now+1]),10);add(old,10);add(hard,10);add(shuffle([...stages[0]]),10);
   // Samma tonart helst inte två gånger i rad
   const l=shuffle(out);for(let i=1;i<l.length;i++)if(l[i][0]===l[i-1][0]){const j=l.findIndex((x,n)=>n>i&&x[0]!==l[i-1][0]);if(j>0)[l[i],l[j]]=[l[j],l[i]]}
   return l;
@@ -733,9 +739,16 @@ const short=x=>{const [k,t]=x.split(":");return title(+k,t)};
 const middle=l=>{l=[...l].sort((a,b)=>a-b);return l.length?(l[l.length>>1]+l[l.length-1>>1])/2:0};
 const secs=ms=>`${(ms/1000).toFixed(1).replace(".",",")} s`;
 const spaced=n=>String(n).replace(/\B(?=(\d{3})+$)/g,"\u00a0");
+// I Dagens övning säger rutan vad som händer med ackorden härnäst. Texterna följer planDay.
+const LATER=["kommer mer sällan","kommer tillbaka snart","fortsätter vi med"];
+function ahead(){
+  const n=[0,0,0,0];for(const [k,,t] of planDay())n[stand(k+":"+t)+1]++;
+  const l=[[n[3],n[3]===1?"svår":"svåra"],[n[2],"på väg"],[n[1],n[1]===1?"trygg":"trygga"],[n[0],n[0]===1?"ny":"nya"]].filter(x=>x[0]).map(x=>x.join(" "));
+  return `<b>Nästa övning</b><br>${l.length>1?l.slice(0,-1).join(", ")+" och "+l.at(-1):l[0]}`;
+}
 function groups(log){
   const worst=new Map();for(const a of log)worst.set(a.x,Math.max(worst.get(a.x)||0,a.g));
-  return GROUPS.map(([c,name,why],i)=>{const l=[...worst].filter(e=>e[1]===i).map(e=>short(e[0]));return l.length?`<div class="grp"><h3><i class="mark ${c}"></i><b>${name}</b><small>${why}</small></h3><div>${l.map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}).join("");
+  return GROUPS.map(([c,name,why],i)=>{const l=[...worst].filter(e=>e[1]===i).map(e=>short(e[0]));return l.length?`<div class="grp"><h3><i class="mark ${c}"></i><b>${name}</b><small>${daily?LATER[i]:why}</small></h3><div>${l.map(x=>`<span>${x}</span>`).join("")}</div></div>`:""}).join("");
 }
 /* starttestet: tio frågor från lätt till svårt, utan Stöd och förklaring. Två fel i rad på en nivå och resten blir lättare. */
 let tests=[]; // de två senaste resultaten
@@ -782,12 +795,12 @@ function roundBox(){
   $("cheerme").innerHTML=cat(n);$("cheerh").textContent=`${right} av ${all} rätt`;
   $("cheert").innerHTML=(o.titel?`<p><b>Nu är du ${RANKS[n][1]}!</b></p>`:"")+(o.tio?`<p><b>${o.tio} rätt i rad!</b></p>`:"")
     +`<p><span class="big">+${won} XP</span> · totalt ${spaced(xp)}${ms?` · oftast ${secs(ms)}`:""}</p>`+groups(log)
-    +`<p class="over">${daily?`Övat ${w} ${w===1?"dag":"dagar"} den här veckan.`:l?`Över tid: ${a===b?`${name} sitter helt.${up?` Nästa steg: ${up[1]}.`:""}`:`${a} av ${b} sitter på ${g?"progressionen":"nivån"}.`}`:`${sitting()} ackord sitter över tid.`}</p>`;
+    +`<p class="over">${daily?`${ahead()}</p><p class="over">Övat ${w} ${w===1?"dag":"dagar"} den här veckan.`:l?`Över tid: ${a===b?`${name} sitter helt.${up?` Nästa steg: ${up[1]}.`:""}`:`${a} av ${b} sitter på ${g?"progressionen":"nivån"}.`}`:`${sitting()} ackord sitter över tid.`}</p>`;
   $("more").textContent=daily?"10 till":"Till menyn";$("onward").textContent=daily?"Klar för i dag":"10 till";
   $("cheer").hidden=false;$("cheert").scrollTop=0;$("onward").focus({preventScroll:true});
 }
 function tenMore(){
-  if(daily){Object.assign(daily,{plan:daily.plan.concat(planDay(daily.plan)),n0:daily.n,q:0,done:0,log:[],titel:false,tio:0});day.open=daily;saveDay()}
+  if(daily){Object.assign(daily,{plan:daily.plan.concat(planDay()),n0:daily.n,q:0,done:0,log:[],titel:false,tio:0});day.open=daily;saveDay()}
   else {fresh10();counted=false}
   idle("");showRad();spin();
 }
