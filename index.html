@@ -35,7 +35,8 @@ header{display:flex;gap:8px;align-items:center}
 .meter{height:6px;margin-top:7px;border-radius:3px;background:#ffffff1c;overflow:hidden}.meter i{display:block;height:100%;background:var(--lamp);border-radius:3px}
 #cheer{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #cheer>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:#222a3b;border:1px solid var(--line);text-align:center}
-#cheer svg{width:132px;height:132px}#cheer h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#cheer p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}
+#cheer svg{width:132px;height:132px}#cheer h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#cheer p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}#cheer .two{display:flex;gap:10px}#cheer .two .go{font-size:17px;padding:0 6px}
+#day{width:100%;padding:14px 16px;border:1.5px solid var(--lamp);border-radius:18px;background:#ffcf961a;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--lamp);color:var(--dark)}#day.done em{background:none;box-shadow:inset 0 0 0 1.5px var(--lamp);color:var(--lamp)}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:#222a3b;border:1px solid var(--line)}
@@ -117,8 +118,9 @@ details p{margin:0 0 12px}
 <main id="app" class="menu">
   <p class="name m">Key Roulette</p>
   <h1 class="brand m">Lär dig kvintcirkeln</h1>
-  <p class="tip m">Välj en nivå som passar dig.</p>
   <div id="me" class="m"></div>
+  <button id="day" class="m" type="button"></button>
+  <p class="tip m">Välj en nivå som passar dig.</p>
   <div id="levels" class="m"></div>
   <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small></span></button>
 
@@ -148,6 +150,7 @@ details p{margin:0 0 12px}
   </details>
   <details class="m" id="how">
     <summary>Så funkar det</summary>
+    <p><b>Dagens övning:</b> tio frågor som spelet väljer. Mest sådant som är på väg att sitta, lite repetition och ibland något nytt. Avbryter du kan du fortsätta samma dag.</p>
     <p>Börja var du vill, alla nivåer är öppna. Siffran till höger visar hur många av nivåns svar som sitter.</p>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
     <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Tonartens sju ackord ligger intill varandra: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
@@ -172,7 +175,7 @@ details p{margin:0 0 12px}
   <div id="cheerme"></div>
   <h2 id="cheerh"></h2>
   <div id="cheert"></div>
-  <button class="go" id="onward" type="button">Fortsätt</button>
+  <div class="two"><button class="go" id="more" type="button" hidden>10 till</button><button class="go" id="onward" type="button">Fortsätt</button></div>
 </div></section>
 
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth" hidden><div id="card">
@@ -401,18 +404,18 @@ let level=-1,info={};   // per nivå: 1 = rutan är läst, 2 = första frågan �
 try{const o=JSON.parse(localStorage.getItem("key-roulette_info"));if(o&&typeof o==="object")info=o}catch(e){}
 const count=([m])=>{const l=ALL.flatMap(k=>expand(m).map(t=>k+":"+t));return [l.filter(sits).length,l.length]};
 function menu(){
-  clearTimeout(timer);clearTimeout(party);box=null;
+  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;daily=null;
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
   $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
-  showMe();points();scrollTo(0,0);
+  showMe();showDay();points();scrollTo(0,0);
 }
-$("levels").onclick=e=>{const b=e.target.closest("button");if(b){level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
 let mine=[mode,sel];
-$("own").onclick=()=>{level=-1;[mode,sel]=mine;home();scrollTo(0,0)};
+$("own").onclick=()=>{daily=null;level=-1;[mode,sel]=mine;home();scrollTo(0,0)};
 $("back").onclick=menu;
-const leave=()=>level<0?home():menu();
+const leave=()=>level<0&&!daily?home():menu();
 function home(){
-  clearTimeout(timer);clearTimeout(party);box=null;
+  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;
   screen="home";phase="spin";state={};queue=[];shown.clear();label7={};
   $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
@@ -451,6 +454,60 @@ function start(){
   showRad();
   if(!info[runKey()])sheet();
 }
+/* dagens övning: tio frågor som spelet väljer */
+const DAYTEXT=["Svaret på tio korta frågor. Spelet väljer dem efter vad du är på väg att kunna.","V ligger ett steg medurs och IV ett steg moturs. När något nytt kommer får du en ledtråd.","Lite varje dag fastnar bättre än mycket på en gång."];
+const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let day={days:{},open:null,ms:0}; // days: datum -> antal frågor, open: påbörjad övning, ms: tid för tio frågor senast
+try{const o=JSON.parse(localStorage.getItem("key-roulette_dag"));if(o&&o.days)day={days:o.days,open:o.open||null,ms:+o.ms||0}}catch(e){}
+const saveDay=()=>put("key-roulette_dag",day);
+const week=()=>{const d=new Date();d.setHours(12);const back=(d.getDay()+6)%7;let n=0;for(let i=0;i<=back;i++){if(day.days[today(d)])n++;d.setDate(d.getDate()-1)}return n};
+const shuffle=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+function planDay(skip=[]){
+  // En fråga är [spalt, läge, ackordtyp]. Nivå 5 har tre svar per fråga och räknas som en.
+  const q=(k,t)=>[k,SEC[t]?"s":t,t],keys=([,,t],k)=>t==="w"?[..."xyz"].map(x=>k+":"+x):[k+":"+t];
+  const stages=["54","m","4523md","w","ABCDE"].map(ts=>[...ts].flatMap(t=>ALL.map(k=>q(k,t))));
+  const seenQ=new Set(skip.map(String)),of=x=>keys(x,x[0]);
+  const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()].filter(x=>!seenQ.has(String(x)));
+  const tried=x=>of(x).some(i=>it(i).t),known=x=>of(x).every(sits),time=x=>Math.min(...of(x).map(i=>it(i).t));
+  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),near=x=>Math.min(...of(x).map(streak));
+  const learn=shuffle(all.filter(x=>tried(x)&&!known(x))).sort((a,b)=>missed(b)-missed(a)||near(b)-near(a));
+  const old=all.filter(known).sort((a,b)=>time(a)-time(b));
+  // Nytt: först resten av den lägsta påbörjade nivån, lätta tonarter före svåra
+  const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x)&&!seenQ.has(String(x)))).sort((a,b)=>easy(a)-easy(b));
+  let now=stages.findIndex(st=>st.some(x=>!tried(x)));if(now<0)now=stages.length-1;
+  const more=fresh(stages[now]),next=sitting()>=10&&stages[now+1]?fresh(stages[now+1]):[];
+  const out=[],add=(l,n)=>{for(const x of l){if(n<=0||out.length>=10)break;if(!out.some(y=>String(y)===String(x))){out.push(x);n--}}};
+  add(learn,6);add(old,3);add(next,1);add(learn,10);add(more,10);add(old,10);add(shuffle([...stages[0]]),10);
+  // Samma tonart helst inte två gånger i rad
+  const l=shuffle(out);for(let i=1;i<l.length;i++)if(l[i][0]===l[i-1][0]){const j=l.findIndex((x,n)=>n>i&&x[0]!==l[i-1][0]);if(j>0)[l[i],l[j]]=[l[j],l[i]]}
+  return l;
+}
+function showDay(){
+  const n=day.days[today()]||0,o=day.open&&day.open.date===today()?day.open:null,w=week(),min=day.ms?Math.max(1,Math.round(day.ms/6e4)):5;
+  $("day").className="m"+(n&&!o?" done":"");
+  $("day").innerHTML=`<span><b>${n&&!o?"✓ Klar för i dag":"Dagens övning"}</b><small>${o?`${o.n} av ${o.plan.length} klara`:n?`${n} frågor gjorda`:`10 frågor · ca ${min} min`}</small>${w?`<small>Övat ${w} ${w===1?"dag":"dagar"} den här veckan</small>`:""}</span><em>${o?"Fortsätt":n?"10 till":"Starta"}</em>`;
+}
+$("day").onclick=()=>{
+  const o=day.open&&day.open.date===today()?day.open:null;
+  daily=o||{date:today(),plan:planDay(),n:0,right:0,ms:0,sit:sitting()};
+  level=-1;sel=ALL;[,mode]=daily.plan[daily.n];start();
+};
+function dayStep(what){
+  daily.n++;if(!daily.bad)daily.right++;
+  daily.ms+=Math.min(6e4,Date.now()-daily.t0);if(what==="titel")daily.titel=true;
+  if(daily.n>=daily.plan.length){day.open=null;day.days[daily.date]=(day.days[daily.date]||0)+10;day.ms=daily.ms/daily.plan.length*10;
+    for(const d of Object.keys(day.days).sort().slice(0,-30))delete day.days[d]}
+  else day.open=daily;
+  saveDay();
+}
+function dayBox(){
+  const n=rank(),w=week(),up=sitting()-daily.sit,m=Math.floor(daily.ms/6e4),sec=Math.round(daily.ms/1e3)%60;
+  $("cheerme").innerHTML=cat(n);$("cheerh").textContent=daily.titel?`Nu är du ${RANKS[n][1]}!`:"Dagens övning klar!";
+  $("cheert").innerHTML=`<p>${daily.right} av ${daily.plan.length} rätt på ${m?m+" min ":""}${sec} s.</p><p>${up>0?`${up} ${up===1?"nytt ackord":"nya ackord"} sitter. `:""}Övat ${w} ${w===1?"dag":"dagar"} den här veckan.</p><div class="track">${track()}</div>`;
+  $("more").hidden=false;$("onward").textContent="Klar för i dag";day0=true;shown0=performance.now();
+  $("cheer").hidden=false;$("onward").focus({preventScroll:true});
+}
+function dayMore(){daily.plan=daily.plan.concat(planDay(daily.plan));daily.titel=false;day.open=daily;saveDay();idle("");spin()}
 /* informationsrutan */
 let live=[]; // toner från exemplen, så att de kan tystas
 const hush=()=>{for(const o of live)try{o.stop()}catch(e){}live=[]};
@@ -460,7 +517,7 @@ const own=()=>[mode==="r"?"Nästa ton i cirkeln, tills hela varvet är fullt.":"
   mode==="r"?"Varje steg medurs är V i tonen före.":[...mode].map(t=>t==="s"?"V/x: hitta målet och gå ett steg medurs.":`${DEG[t]} ligger ${WHERE[t]}.`).join(" "),
   "Här kan du öva extra på det som inte sitter än, i de tonarter du väljer."];
 function sheet(){
-  const [,name,,t]=LEVELS[level]||[,"Egen övning",,own()];
+  const [,name,,t]=LEVELS[level]||[,daily?"Dagens övning":"Egen övning",,daily?DAYTEXT:own()];
   $("sheeth").textContent=name;["what","how2","why"].forEach((id,i)=>{$(id).textContent=t[i]});
   $("names").hidden=level!==0;
   $("listen").innerHTML=level===6?CADENCE.map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a==="Utan"?"Utan secondary dominant":"Med secondary dominant"}</small></button>`).join(""):"";
@@ -491,7 +548,7 @@ function guide(c){
 }
 $("play").onclick=start;
 let sure=0;
-$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);run5={now:0,best:0,top:0};put("key-roulette_rad",run5);info={};put("key-roulette_info",info);runs={};put("key-roulette_omg",runs);menu()};
+$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);run5={now:0,best:0,top:0};put("key-roulette_rad",run5);day={days:{},open:null,ms:0};saveDay();info={};put("key-roulette_info",info);runs={};put("key-roulette_omg",runs);menu()};
 
 /* spelet */
 let was=false,land=-1,queue=[],spins=0,won=false,asked=[],game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
@@ -534,7 +591,7 @@ function score(good,before){
   const n=run5.now,after=rank();put("key-roulette_rad",run5);showRad();
   return after>before?"titel":n&&n%10===0?"tio":n===5?"fem":"";
 }
-let party=0,box=null,shown0=0;
+let party0=0,party=0,box=null,shown0=0;
 // Närmast att sitta på nivån, sagt som en fråga att öva på
 function nextUp(l){
   const x=ALL.flatMap(k=>expand(l[0]).map(t=>[k,t])).filter(([k,t])=>!sits(k+":"+t)).sort((a,b)=>streak(b.join(":"))-streak(a.join(":")))[0],[k,t]=x;
@@ -551,12 +608,16 @@ function celebrate(what){
     $("cheerme").innerHTML=cat(n);$("cheerh").textContent=what==="titel"?`Nu är du ${RANKS[n][1]}!`:`${run5.now} rätt i rad!`;
     $("cheert").innerHTML=(run5.now>1?`<p>${what==="titel"?`${run5.now} rätt i rad. `:""}Rekord: ${run5.best} i rad.</p>`:"")
       +(l?`<p>${a===b?`Nivå ${level+1} sitter helt. ${up?`Nästa steg: nivå ${level+2}, ${up[1]}.`:"Det var sista nivån."}`:`Nivå ${level+1}: ${a} av ${b} sitter. Nästa steg: ${nextUp(l)}.`}</p>`:"")+`<div class="track">${track()}</div>`;
+    $("more").hidden=true;$("onward").textContent="Fortsätt";day0=false;
     $("cheer").hidden=false;$("onward").focus({preventScroll:true});
   };
   party=setTimeout(showBox,1700);
+  if(daily&&daily.n>=daily.plan.length-1&&!queue.length)clearTimeout(party); // dagens ruta tar över
 }
-$("cheer").onclick=()=>{
+let day0=false; // rutan visar dagens resultat
+$("cheer").onclick=e=>{
   if(performance.now()-shown0<350)return; // ett tryck som var på väg till spelet ska inte stänga rutan
+  if(day0){const b=e.target.closest("button");if(!b)return;day0=false;$("cheer").hidden=true;b.id==="more"?dayMore():menu();return}
   $("cheer").hidden=true;$("ring").focus({preventScroll:true})};
 function confetti(){
   if(calm())return;
@@ -569,13 +630,14 @@ function confetti(){
   requestAnimationFrame(f);
 }
 // Hur många gånger varje nivå har övats. En omgång räknas när första frågan är besvarad.
+let daily=null;   // dagens övning, när den pågår
 let runs={},counted=false;
 try{const o=JSON.parse(localStorage.getItem("key-roulette_omg"));if(o&&typeof o==="object")runs=o}catch(e){}
-const runKey=()=>level<0?"egen":String(level);
+const runKey=()=>daily?"dag":level<0?"egen":String(level);
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
   const g=Object.values(game),sum=i=>g.reduce((a,x)=>a+x[i],0);
-  $("nth").textContent=`Omgång ${(+runs[runKey()]||0)+(counted?0:1)}`;
+  $("nth").textContent=daily?`${Math.min(daily.plan.length,daily.n+(phase==="spin"&&spins&&daily.n?0:1))} av ${daily.plan.length}`:`Omgång ${(+runs[runKey()]||0)+(counted?0:1)}`;
   $("now").innerHTML=`<span class="r"><b>${sum(0)}</b> rätt</span> <span class="f"><b>${sum(1)}</b> fel</span>`;
 }
 // Svaga tonarter och sådana du inte sett på länge kommer oftare
@@ -603,7 +665,9 @@ const STEPS=22;
 function spin(){
   if(phase!=="spin"||screen!=="play")return;
   if(box){showBox();return}
-  land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
+  if(daily&&daily.n>=daily.plan.length){dayBox();return}
+  if(daily)[,mode]=daily.plan[daily.n];
+  land=daily?daily.plan[daily.n][0]:pick();daily&&(daily.bad=false,daily.t0=Date.now());phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
   $("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
   if(calm()){stop();return}
   const goal=home5(),lits=c=>document.querySelector(`.tile[data-k="${c}"] .lit`),n=mode==="w"?1:0;let i=0,prev=-1;
@@ -628,7 +692,7 @@ function draw(k,types){
 }
 function stop(){
   state={[home5()]:"land"};label7={};phase="ask";was=allDone();
-  queue=mode==="w"?[..."yzx"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
+  queue=mode==="w"?[..."yzx"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[daily?daily.plan[daily.n][2]:level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
   asked=queue.map(c=>c.t);
   $("piano").classList.remove("off");
   // Bara den första frågan av en ny sort får en ledtråd
@@ -653,7 +717,7 @@ function answer(p){
   v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
   if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
   v.t=Date.now();S.items[key]=v;put(KEY,S);
-  const party=score(good,before);
+  const party=score(good,before);if(daily&&!good)daily.bad=true;
   if(info[runKey()]!==2){info[runKey()]=2;put("key-roulette_info",info)}
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
   state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
@@ -669,10 +733,12 @@ function answer(p){
   // Nivå 6: hela följden spelas när både ii och V är besvarade
   if(end){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
-  const up=LEVELS[level+1],done=!won&&!was&&allDone();won=won||done;
+  const up=LEVELS[level+1],done=!daily&&!won&&!was&&allDone();won=won||done;
   $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
+  if(daily)dayStep(party);
   idle(msg+(done?`<br><b>${level<0?"Allt du valt sitter nu!":`Nivå ${level+1} sitter nu!${up?` Prova nivå ${level+2}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
+  if(daily&&daily.n>=daily.plan.length){box=dayBox;clearTimeout(party0);party0=setTimeout(()=>{if(box===dayBox)showBox()},1900)}
 }
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
 $("help").onclick=()=>{support=!support;$("help").setAttribute("aria-pressed",support);tiles()};
