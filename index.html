@@ -73,6 +73,7 @@ header{display:flex;gap:8px;align-items:center}
 #piano button{position:absolute;top:0;padding:0 0 9px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;border:1px solid #0a0b14;border-radius:0 0 8px 8px;user-select:none;-webkit-user-select:none}
 #piano .w{height:100%;width:14.2857%;background:linear-gradient(#d9d4c6,#fbf8ef 22%);color:#1c1e2a;font-size:17px}
 #piano .b{height:60%;width:10.4%;background:linear-gradient(#3a3d4e,#12131c 70%);z-index:1;font-size:14px;box-shadow:0 4px 5px #0008}
+#piano .home{background:linear-gradient(#c79a3f,var(--gold2) 26%);color:#1d1408;transform:translateY(3px);box-shadow:inset 0 7px 7px -3px #0009}
 #piano .hit{background:var(--ok);color:#06150d}#piano .miss{background:var(--bad);color:#2a0503}
 details{border-top:1px solid #ffffff1c;color:var(--dim)}
 summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
@@ -221,6 +222,7 @@ function frame(k){
   return `<path d="${p}" fill="none" stroke="#1d0d08" stroke-width="7" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#e3b558" stroke-width="3.5" stroke-linejoin="round"/>`;
 }
 function tiles(peek){
+  homeKey();
   const home=screen==="home",landed=!home&&land>=0&&!!state[land],names={},deg={};
   if(landed&&mode!=="r")for(const t of mode)if(t!=="s"){const c=cell(land,t);names[c]=chordName(land,t);deg[c]=DEG[t]}
   if(landed&&peek)for(const t of EVERY)names[cell(land,t)]=chordName(land,t);
@@ -252,6 +254,11 @@ function tiles(peek){
     const w=W.indexOf(p),left=w>=0?w*100/7:(W.indexOf(p-1)+1)*100/7-5.2;
     return `<button type="button" class="${w>=0?"w":"b"}" data-p="${p}" style="left:${left}%">${n}</button>`;
   }).join("");
+}
+// Tonartens tangent är guld och nedtryckt så länge kulan ligger där
+function homeKey(){
+  const h=state[land]?pc(land):-1;
+  [...$("piano").children].forEach((b,p)=>{b.classList.toggle("home",p===h);p===h?b.setAttribute("aria-label",b.textContent+", tonarten"):b.removeAttribute("aria-label")});
 }
 function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","miss");b.classList.add(c);setTimeout(()=>b.classList.remove(c),900)}
 
