@@ -399,7 +399,7 @@ const rounds=()=>mode==="r"?1:mode.length>4?3:mode.length>2||mode==="w"?5:10;
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
   const x=queue[0]?land+":"+queue[0].t:last;
-  if(mode!=="r"&&x&&phase!=="roll"&&spins>0){const v=mode!=="w"?it(x):[..."xyz"].reduce((a,t)=>{const v=it(land+":"+t);return {r:a.r+(v.r||0),f:a.f+(v.f||0)}},{r:0,f:0});$("now").innerHTML=`<span class="r"><b>${v.r||0}</b> rätt</span> <span class="f"><b>${v.f||0}</b> fel</span>`}
+  if(mode!=="r"&&x&&phase!=="roll"&&spins>0){const v=mode!=="w"?it(x):[..."xyz"].reduce((a,t)=>{const v=it(land+":"+t);return {r:a.r+(v.r||0),f:a.f+(v.f||0)}},{r:0,f:0});$("now").innerHTML=`Hittills: <span class="r"><b>${v.r||0}</b> rätt</span> <span class="f"><b>${v.f||0}</b> fel</span>`}
   else if(mode==="r"&&spins){const g=Object.values(game),r=g.reduce((a,x)=>a+x[0],0),f=g.reduce((a,x)=>a+x[1],0);$("now").innerHTML=`<span class="r"><b>${r}</b> rätt</span> <span class="f"><b>${f}</b> fel</span>`}
   else $("now").textContent="";
   const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:rounds(),n=Math.max(0,done);
