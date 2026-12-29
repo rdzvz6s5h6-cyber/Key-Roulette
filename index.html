@@ -29,6 +29,14 @@ header{display:flex;gap:8px;align-items:center}
 .chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:var(--dark)}
 #home{margin-right:auto}
 #q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#rad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:5px;margin:-2px 0}#rad i{border-radius:3px;background:#ffffff14;transition:background .3s}#rad .y{background:var(--lamp)}
+#me{display:flex;align-items:center;gap:14px;padding:2px 4px 6px}#me svg{flex:none;width:76px;height:76px}#me>div,#cheer .track{flex:1}
+.who{font-size:19px;font-weight:700;line-height:1.25}.sub{font-size:14px;line-height:1.35;color:var(--dim)}
+.meter{height:6px;margin-top:7px;border-radius:3px;background:#ffffff1c;overflow:hidden}.meter i{display:block;height:100%;background:var(--lamp);border-radius:3px}
+#cheer{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
+#cheer>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:#222a3b;border:1px solid var(--line);text-align:center}
+#cheer svg{width:132px;height:132px}#cheer h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#cheer p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:#222a3b;border:1px solid var(--line)}
 #card h2{margin:0 0 12px;font-size:23px;line-height:1.2}#card h3{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--lamp)}#card p{margin:0;font-size:16px;line-height:1.42}
@@ -98,7 +106,7 @@ details p{margin:0 0 12px}
 #ring,.home #ring{grid-column:1;grid-row:1/6;width:min(46vw,var(--vh,100dvh) - 16px);height:auto;min-height:0;align-self:center;margin:0}
 .home{align-content:start}.home #ring{align-self:start;grid-row:1/12}
 #app.play{min-height:0;grid-template-rows:auto auto auto minmax(0,1fr) auto}
-.play header{grid-row:1}#score{grid-row:2}#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
+.play header{grid-row:1}#score{grid-row:2}#rad{grid-row:3;margin:0}#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
 #piano{height:clamp(96px,var(--vh,100dvh)*.36,170px)}
 }
 @media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}}
@@ -110,6 +118,7 @@ details p{margin:0 0 12px}
   <p class="name m">Key Roulette</p>
   <h1 class="brand m">Lär dig kvintcirkeln</h1>
   <p class="tip m">Välj en nivå som passar dig.</p>
+  <div id="me" class="m"></div>
   <div id="levels" class="m"></div>
   <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small></span></button>
 
@@ -121,6 +130,7 @@ details p{margin:0 0 12px}
     <button class="chip" id="snd" type="button" role="switch" aria-checked="true">Ljud<i></i></button>
   </header>
   <div id="score" class="p"><span id="nth"></span><button class="link" id="info" type="button">Förklaring</button><span id="now"></span></div>
+  <div id="rad" class="p" role="img"></div>
   <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
   <h2 id="q" class="p" aria-live="polite"></h2>
 
@@ -145,6 +155,7 @@ details p{margin:0 0 12px}
     <p><b>Egen övning:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Du får ett ackord per tonart, i din ordning. Varvet går hela cirkeln runt.</p>
     <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
     <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och markerar det.</p>
+    <p><b>Rätt i rad:</b> strecken ovanför cirkeln visar hur många du har i rad. Ett fel börjar om räkningen, inget annat händer. Din figur växer med hur många ackord som sitter och går aldrig bakåt.</p>
     <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
     <p><b>♯ eller ♭:</b> de svarta tangenterna byter namn efter tonarten. Till höger på cirkeln används ♯, till vänster ♭, så att varje bokstav bara finns en gång i skalan. I C-dur står båda namnen.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
@@ -156,6 +167,13 @@ details p{margin:0 0 12px}
     <div id="piano" role="group" aria-label="Svara på pianot"></div>
   </div>
 </main>
+
+<section id="cheer" role="dialog" aria-modal="true" aria-labelledby="cheerh" hidden><div>
+  <div id="cheerme"></div>
+  <h2 id="cheerh"></h2>
+  <div id="cheert"></div>
+  <button class="go" id="onward" type="button">Fortsätt</button>
+</div></section>
 
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth" hidden><div id="card">
   <h2 id="sheeth"></h2>
@@ -348,6 +366,14 @@ function chord(p,notes=[0,4,7],at=0,happy=false){
   notes.forEach((i,n)=>note(low(p)+i,at+n*.09));
   if(happy)note(low(p)+12,at+notes.length*.09+.08,.12,1.9);
 }
+// Korta applåder: många små brusknäppar
+function applause(at){
+  if(!sound||!ctx)return;
+  const R=ctx.sampleRate,b=ctx.createBuffer(1,R*1.5|0,R),d=b.getChannelData(0);
+  for(let i=0;i<70;i++){const t=Math.random()**1.3*1.3,s=t*R|0,a=(1-t/1.5)*(.35+Math.random()*.65);for(let j=0;j<R*.03&&s+j<d.length;j++)d[s+j]+=(Math.random()*2-1)*a*Math.exp(-j/(R*.006))}
+  const o=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.buffer=b;f.type="bandpass";f.frequency.value=1500;f.Q.value=.7;g.gain.value=.22;o.connect(f).connect(g).connect(ctx.destination);o.start(ctx.currentTime+at);
+}
 // En enda tangent
 function tone(p){if(sound&&ctx)note(60+p,0,.13,1.4)}
 // Brickans eget ackord: ringen avgör om det är dur, moll eller dim
@@ -375,10 +401,10 @@ let level=-1,info={};   // per nivå: 1 = rutan är läst, 2 = första frågan �
 try{const o=JSON.parse(localStorage.getItem("key-roulette_info"));if(o&&typeof o==="object")info=o}catch(e){}
 const count=([m])=>{const l=ALL.flatMap(k=>expand(m).map(t=>k+":"+t));return [l.filter(sits).length,l.length]};
 function menu(){
-  clearTimeout(timer);
+  clearTimeout(timer);clearTimeout(party);box=null;
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
   $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
-  points();scrollTo(0,0);
+  showMe();points();scrollTo(0,0);
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b){level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
 let mine=[mode,sel];
@@ -386,7 +412,7 @@ $("own").onclick=()=>{level=-1;[mode,sel]=mine;home();scrollTo(0,0)};
 $("back").onclick=menu;
 const leave=()=>level<0?home():menu();
 function home(){
-  clearTimeout(timer);
+  clearTimeout(timer);clearTimeout(party);box=null;
   screen="home";phase="spin";state={};queue=[];shown.clear();label7={};
   $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
@@ -422,6 +448,7 @@ function start(){
   screen="play";spins=0;won=false;counted=false;game={};state={};shown.clear();$("app").className="play";scrollTo(0,0);
   $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Tryck i mitten av cirkeln för att börja";
   idle("");
+  showRad();
   if(!info[runKey()])sheet();
 }
 /* informationsrutan */
@@ -464,11 +491,83 @@ function guide(c){
 }
 $("play").onclick=start;
 let sure=0;
-$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);info={};put("key-roulette_info",info);runs={};put("key-roulette_omg",runs);menu()};
+$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);run5={now:0,best:0,top:0};put("key-roulette_rad",run5);info={};put("key-roulette_info",info);runs={};put("key-roulette_omg",runs);menu()};
 
 /* spelet */
 let was=false,land=-1,queue=[],spins=0,won=false,asked=[],game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
 const cadence=()=>mode==="25"&&level===5;    // bara ii–V–I har två frågor på samma tonart
+/* rätt i rad och figuren */
+let run5={now:0,best:0,top:0}; // rätt i rad nu, rekord, flest ackord som suttit samtidigt
+try{const o=JSON.parse(localStorage.getItem("key-roulette_rad"));if(o)for(const k in run5)run5[k]=Math.max(0,+o[k]||0)}catch(e){}
+const RANKS=[[0,"Newbie"],[5,"Nyfiken"],[25,"Husmusiker"],[70,"Jazzkatt"],[140,"Expert"]];
+const sitting=()=>Object.keys(S.items).filter(sits).length;
+const rankOf=n=>RANKS.filter(x=>n>=x[0]).length-1;
+const rank=()=>rankOf(run5.top=Math.max(run5.top,sitting()));
+// En katt som får en sak till för varje steg: hörlurar, fluga, hatt och glasögon, medalj
+function cat(n){
+  const fur=["#a9b6d3","#a3c4dc","#b3b0e2","#c9a9df","#e2a8cf"][n],ink="#161b28";
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Figuren ${RANKS[n][1]}"><circle cx="60" cy="60" r="58" fill="#2a3347"/>
+<path d="M28 118c0-24 14-34 32-34s32 10 32 34a58 58 0 0 1-64 0z" fill="${fur}"/>
+<path d="M30 52l-2-28 20 13zM90 52l2-28-20 13z" fill="${fur}" stroke="${fur}" stroke-width="5" stroke-linejoin="round"/><path d="M34 43l-1-11 9 6zM86 43l1-11-9 6z" fill="#f3c3cd"/>
+<ellipse cx="60" cy="60" rx="33" ry="28" fill="${fur}"/>
+${n>2?`<path d="M34 54h24v6c0 14-22 14-24 0zM62 54h24c-2 20-24 20-24 6z" fill="${ink}"/><path d="M40 57l6 0-5 7z" fill="#fff" opacity=".5"/>`
+  :`<ellipse cx="47" cy="58" rx="${n?5:6}" ry="${n?6:7}" fill="${ink}"/><ellipse cx="73" cy="58" rx="${n?5:6}" ry="${n?6:7}" fill="${ink}"/><circle cx="49" cy="55" r="2" fill="#fff"/><circle cx="75" cy="55" r="2" fill="#fff"/>`}
+<path d="M56 69h8l-4 4z" fill="#e88fa3"/><path d="${n?"M50 74q5 6 10 0q5 6 10 0":"M54 76q6 3 12 0"}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M20 62l14 3M20 74l14-3M100 62l-14 3M100 74l-14-3" stroke="#eef0f4" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+${n===1||n===2?`<path d="M27 58C24 18 96 18 93 58" fill="none" stroke="#eef0f4" stroke-width="5"/><rect x="20" y="50" width="12" height="20" rx="6" fill="#ffcf96"/><rect x="88" y="50" width="12" height="20" rx="6" fill="#ffcf96"/>`:""}
+${n>1?`<path d="M60 95l-15-8v16zM60 95l15-8v16z" fill="#ffcf96" stroke="#ffcf96" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="95" r="4" fill="${ink}"/>`:""}
+${n>2?`<path d="M36 34c0-24 48-24 48 0z" fill="${ink}"/><path d="M36 28h48v7H36z" fill="#ffcf96"/><ellipse cx="60" cy="36" rx="38" ry="5" fill="${ink}"/>`:""}
+${n>3?`<path d="M88 84l5 9 10 1-7 7 2 10-10-5-9 5 2-10-8-7 10-1z" fill="#ffe3a8" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`:""}</svg>`;
+}
+function track(){
+  const n=rank(),c=sitting(),up=RANKS[n+1],from=RANKS[n][0];
+  return `<div class="sub">${c} ackord sitter. ${up?`${Math.max(1,up[0]-c)} kvar till ${up[1]}.`:"Du är på toppen."}</div><div class="meter"><i style="width:${up?Math.max(0,Math.round(100*(c-from)/(up[0]-from))):100}%"></i></div>`;
+}
+const showMe=()=>{const n=rank();$("me").innerHTML=cat(n)+`<div><div class="who">${RANKS[n][1]}</div>${track()}${run5.best>1?`<div class="sub" style="margin-top:5px">Rekord: ${run5.best} rätt i rad</div>`:""}</div>`};
+function showRad(){
+  const n=run5.now,f=n&&n%10===0?10:n%10;
+  $("rad").setAttribute("aria-label",`${n} rätt i rad`);$("rad").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<f?"y":""}"></i>`).join("");
+}
+// Räkna svaret. Returnerar vad som ska firas: 5 i rad, var tionde i rad eller en ny titel.
+function score(good,before){
+  run5.now=good?run5.now+1:0;run5.best=Math.max(run5.best,run5.now);
+  const n=run5.now,after=rank();put("key-roulette_rad",run5);showRad();
+  return after>before?"titel":n&&n%10===0?"tio":n===5?"fem":"";
+}
+let party=0,box=null,shown0=0;
+// Närmast att sitta på nivån, sagt som en fråga att öva på
+function nextUp(l){
+  const x=ALL.flatMap(k=>expand(l[0]).map(t=>[k,t])).filter(([k,t])=>!sits(k+":"+t)).sort((a,b)=>streak(b.join(":"))-streak(a.join(":")))[0],[k,t]=x;
+  return t==="r"?`V i ${KEYS[mod(k-1)]}`:ROLE[t]?`${MINOR[k]} ${DEG[t]}`:`${DEG[t]} i ${KEYS[k]}`;
+}
+function showBox(){const f=box;box=null;clearTimeout(party);if(f&&screen==="play"){f();shown0=performance.now()}}
+function celebrate(what){
+  if(!what)return;
+  applause(.7);
+  if(what==="fem")return;
+  confetti();clearTimeout(party);
+  box=()=>{
+    const n=rank(),l=LEVELS[level],[a,b]=l?count(l):[0,0],up=LEVELS[level+1];
+    $("cheerme").innerHTML=cat(n);$("cheerh").textContent=what==="titel"?`Nu är du ${RANKS[n][1]}!`:`${run5.now} rätt i rad!`;
+    $("cheert").innerHTML=(run5.now>1?`<p>${what==="titel"?`${run5.now} rätt i rad. `:""}Rekord: ${run5.best} i rad.</p>`:"")
+      +(l?`<p>${a===b?`Nivå ${level+1} sitter helt. ${up?`Nästa steg: nivå ${level+2}, ${up[1]}.`:"Det var sista nivån."}`:`Nivå ${level+1}: ${a} av ${b} sitter. Nästa steg: ${nextUp(l)}.`}</p>`:"")+`<div class="track">${track()}</div>`;
+    $("cheer").hidden=false;$("onward").focus({preventScroll:true});
+  };
+  party=setTimeout(showBox,1700);
+}
+$("cheer").onclick=()=>{
+  if(performance.now()-shown0<350)return; // ett tryck som var på väg till spelet ska inte stänga rutan
+  $("cheer").hidden=true;$("ring").focus({preventScroll:true})};
+function confetti(){
+  if(calm())return;
+  const c=document.createElement("canvas"),x=c.getContext("2d"),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,t0=performance.now();
+  document.getElementById("confetti")?.remove();c.id="confetti";c.width=W*d;c.height=H*d;x.scale(d,d);document.body.append(c);
+  const bits=Array.from({length:90},(_,i)=>({x:W*Math.random(),y:-20-Math.random()*H*.5,v:H*(.28+Math.random()*.22),s:(Math.random()-.5)*60,r:Math.random()*6,w:6+Math.random()*5,c:["#ffcf96","#a3dfbd","#a9c6ec","#c3b1ea","#efb0d3"][i%5]}));
+  const f=t=>{const s=(t-t0)/1000;x.clearRect(0,0,W,H);
+    for(const b of bits){x.save();x.globalAlpha=Math.max(0,Math.min(1,3.6-s));x.translate(b.x+b.s*s,b.y+b.v*s);x.rotate(b.r+s*2.5);x.fillStyle=b.c;x.fillRect(-b.w/2,-b.w/4,b.w,b.w/2);x.restore()}
+    s<3.6?requestAnimationFrame(f):c.remove()};
+  requestAnimationFrame(f);
+}
 // Hur många gånger varje nivå har övats. En omgång räknas när första frågan är besvarad.
 let runs={},counted=false;
 try{const o=JSON.parse(localStorage.getItem("key-roulette_omg"));if(o&&typeof o==="object")runs=o}catch(e){}
@@ -503,6 +602,7 @@ function clear(){
 const STEPS=22;
 function spin(){
   if(phase!=="spin"||screen!=="play")return;
+  if(box){showBox();return}
   land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
   $("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
   if(calm()){stop();return}
@@ -549,18 +649,21 @@ function answer(p){
   // Tonarten man utgår från är inget svar: tangenten spelar bara sitt ackord igen
   if(p===cellPc(base())&&!(mode==="w"?queue:queue.slice(0,1)).some(x=>p===cellPc(x.k))){chord(p,mode==="w"?[0,3,7]:undefined);return}
   const hit=mode==="w"?queue.findIndex(x=>p===pc(x.k)):0,c=queue.splice(Math.max(0,hit),1)[0],good=hit>=0&&p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
+  const before=rank();
   v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
   if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
   v.t=Date.now();S.items[key]=v;put(KEY,S);
+  const party=score(good,before);
   if(info[runKey()]!==2){info[runKey()]=2;put("key-roulette_info",info)}
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
   state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
   const end=cadence()&&!queue.length;
   const N=n=>n+"-dur",goal=SEC[c.t]&&!queue.some(x=>x.k===c.aim),prev=mod(c.k-1);
-  const msg=`<em>${good?"Rätt!":"Inte riktigt."}</em> `+(c.t==="r"
+  const msg=`<em>${good?run5.now>1?`Rätt, ${run5.now} i rad!`:"Rätt!":"Inte riktigt."}</em> `+(c.t==="r"
     ?`V i ${N(KEYS[prev])} är ${c.k===7?"C♯-dur, samma ton som D♭":N(KEYS[c.k])}.<br>Den kallas dominant${good?"":" och ligger ett steg medurs"}.`
     :mode==="w"?`${MINOR[land]}${chordName(c.k,ROLE[c.t][0])===MINOR[land]?"":` (${chordName(c.k,ROLE[c.t][0])})`} är ${DEG[ROLE[c.t][0]]} i ${N(KEYS[c.k])}.<br>Där kallas den ${NAME[ROLE[c.t][0]]}.`
     :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>${end?`ii–V–I: ${chordName(land,"2")} – ${chordName(land,"5")} – ${KEYS[land]}`:`Den kallas ${NAME[c.t]||"secondary dominant"}${!good&&WHERE[c.t]?` och ligger ${WHERE[c.t]}`:""}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}`}.`);
+  celebrate(party);
   if(!good)tone(p);     // först tonen du tryckte på, sedan rätt ackord
   chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.55,good);
   // Nivå 6: hela följden spelas när både ii och V är besvarade
