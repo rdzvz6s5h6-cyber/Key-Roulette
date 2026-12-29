@@ -461,7 +461,27 @@ fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>se
 let ctx=null,sound=true;
 try{sound=localStorage.getItem("key-roulette_ljud")!=="av"}catch(e){}
 // Telefonen släpper bara fram ljud efter en tryckning, så ljudet väcks vid varje tryck
-function wake(){if(!sound)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=="running")ctx.resume()}catch(e){}}
+// iPhone kan stoppa ljudet när mobilen låses, någon ringer eller en annan app tar över, och det gamla ljudet
+// startar då inte alltid igen. Därför byggs det upp på nytt vid nästa tryck i stället för att bara väckas.
+let ran=false,stale=false,seenAt=[0,-1]; // har låtit, kan vara stoppat, [klockan, ljudets egen tid] vid förra trycket
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stale=true});
+addEventListener("pagehide",()=>{stale=true});
+function wake(){
+  if(!sound)return;
+  try{
+    const now=performance.now();
+    if(ctx){
+      const stuck=ctx.state==="running"&&now-seenAt[0]>500&&ctx.currentTime===seenAt[1];
+      if(ctx.state==="closed"||ran&&(stale||stuck||ctx.state!=="running")){const old=ctx;ctx=null;live=[];if(old.state!=="closed")old.close().catch(()=>{})}
+    }
+    if(!ctx){
+      const c=ctx=new (window.AudioContext||window.webkitAudioContext)();ran=c.state==="running";stale=false;
+      c.onstatechange=()=>{if(c===ctx&&c.state==="running")ran=true};
+    }
+    if(ctx.state!=="running")ctx.resume().catch(()=>{});
+    if(now-seenAt[0]>500)seenAt=[now,ctx.currentTime];
+  }catch(e){}
+}
 for(const t of ["pointerup","click","keydown"])document.addEventListener(t,wake,true);
 $("snd").setAttribute("aria-checked",sound);
 // Mjukt piano: några övertoner där de höga klingar ut först
