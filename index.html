@@ -145,7 +145,7 @@ details p{margin:0 0 12px}
   <button class="go h" id="play" type="button">Spela</button>
   <details class="m" id="pdet">
     <summary>Poäng per tonart och ackord</summary>
-    <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: dina tre senaste svar var rätt och kom utan lång betänketid.</p>
+    <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: tre rätta svar i rad, vart och ett på under tre sekunder.</p>
     <div class="pts" id="pts"></div>
   </details>
   <details class="m" id="how">
@@ -159,7 +159,7 @@ details p{margin:0 0 12px}
     <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
     <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och markerar det.</p>
     <p><b>Rätt i rad:</b> strecken ovanför cirkeln visar hur många du har i rad. Ett fel börjar om räkningen, inget annat händer. Din figur växer med hur många ackord som sitter och går aldrig bakåt.</p>
-    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. Svarar du rätt men långsamt kommer det också tillbaka, tills det går av sig självt. Svar med Stöd räknas som rätt, men då mäts ingen tid. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
+    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. Svarar du rätt men långsamt kommer det också tillbaka, tills du svarar på under tre sekunder. Svar med Stöd räknas som rätt, men då mäts ingen tid. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
     <p><b>♯ eller ♭:</b> de svarta tangenterna byter namn efter tonarten. Till höger på cirkeln används ♯, till vänster ♭, så att varje bokstav bara finns en gång i skalan. I C-dur står båda namnen.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
     <button class="link" id="reset" type="button">Nollställ framsteg</button>
@@ -248,16 +248,14 @@ try{
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const it=k=>S.items[k]||{h:"",t:0,r:0,f:0,ok:0,ms:[]};
 const sits=k=>!!it(k).ok&&/1$/.test(it(k).h);
-/* svarstid, i det dolda. Ett ackord sitter när de tre senaste svaren är rätt och det går fort.
-   "Fort" jämförs med spelarens egen tid på lätta frågor. Gränserna ändras här. */
-const FAST={times:1.5,min:4000,max:8000,start:6000,samples:5,longest:30000};
-const mid=l=>[...l].sort((a,b)=>a-b)[Math.floor(l.length/2)];
-const limit=()=>{
-  const l=EASY.flatMap(k=>[..."45r"].flatMap(t=>it(k+":"+t).ms));
-  return l.length<FAST.samples?FAST.start:Math.min(FAST.max,Math.max(FAST.min,mid(l)*FAST.times));
-};
-const slow=k=>it(k).ms.length>0&&mid(it(k).ms)>limit();
-const quick=k=>it(k).ms.length>1&&!slow(k);
+/* svarstid i det dolda, i millisekunder. Under know: kan det, och tre sådana i rad gör att ackordet sitter.
+   Över unsure: osäker. Över pause: en paus, tiden räknas inte. */
+const TIME={know:3000,unsure:10000,pause:30000};
+const last=k=>it(k).ms.at(-1)||0;
+const slow=k=>last(k)>=TIME.know,unsure=k=>last(k)>TIME.unsure;
+const quick=k=>it(k).ms.length===3&&it(k).ms.every(x=>x<TIME.know);
+// Hur gärna ett ackord ska komma tillbaka: 5 efter fel eller nytt, 1 när det sitter
+const need=k=>sits(k)?(slow(k)?1.5:1):unsure(k)?4.5:Math.max(slow(k)?3:2,5-streak(k));
 let asked0=0,unclean=true; // unclean: tiden säger inget, till exempel för att Stöd var på
 const clock=skip=>{asked0=performance.now();unclean=!!skip||support||document.hidden};
 document.addEventListener("visibilitychange",()=>{unclean=true});
@@ -482,8 +480,8 @@ function planDay(skip=[]){
   const seenQ=new Set(skip.map(String)),of=x=>keys(x,x[0]);
   const all=[...new Map(stages.flat().map(x=>[String(x),x])).values()].filter(x=>!seenQ.has(String(x)));
   const tried=x=>of(x).some(i=>it(i).t),known=x=>of(x).every(sits),time=x=>Math.min(...of(x).map(i=>it(i).t));
-  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),near=x=>Math.min(3,...of(x).map(streak)),lag=x=>of(x).some(slow);
-  const learn=shuffle(all.filter(x=>tried(x)&&!known(x))).sort((a,b)=>missed(b)-missed(a)||near(b)-near(a));
+  const missed=x=>of(x).some(i=>/0$/.test(it(i).h)),bad=x=>missed(x)?2:of(x).some(unsure)?1:0,near=x=>Math.min(3,...of(x).map(streak)),lag=x=>of(x).some(slow);
+  const learn=shuffle(all.filter(x=>tried(x)&&!known(x))).sort((a,b)=>bad(b)-bad(a)||near(b)-near(a));
   const old=all.filter(known).sort((a,b)=>lag(b)-lag(a)||time(a)-time(b));
   // Nytt: först resten av den lägsta påbörjade nivån, lätta tonarter före svåra
   const easy=x=>EASY.includes(x[0])?0:1,fresh=st=>shuffle(st.filter(x=>!tried(x)&&!seenQ.has(String(x)))).sort((a,b)=>easy(a)-easy(b));
@@ -657,7 +655,7 @@ function progress(){
 // Svaga tonarter och sådana du inte sett på länge kommer oftare
 function pick(){
   const now=Date.now();let l=sel.filter(k=>k!==land);if(!l.length)l=sel;
-  const w=l.map(k=>mode==="r"?1:itemsFor(k).reduce((a,x)=>{const v=it(x);return a+(sits(x)?1:6)+(3-Math.min(3,streak(x)))*2+Math.min(6,v.t?(now-v.t)/864e5:0)},0));
+  const w=l.map(k=>mode==="r"?1:itemsFor(k).reduce((a,x)=>{const v=it(x);return a+(sits(x)?need(x):need(x)*2.4)+Math.min(6,v.t?(now-v.t)/864e5:0)},0));
   let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
   while(i<l.length-1&&(r-=w[i])>0)i++;
   return l[i];
@@ -699,7 +697,7 @@ function spin(){
 }
 // Lotta ett ackord: de som inte sitter kommer oftare
 function draw(k,types){
-  const l=[...types],w=l.map(t=>sits(k+":"+t)?(slow(k+":"+t)?1.5:1):5-Math.min(3,streak(k+":"+t)));
+  const l=[...types],w=l.map(t=>need(k+":"+t));
   let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
   while(i<l.length-1&&(r-=w[i])>0)i++;
   return l[i];
@@ -732,7 +730,7 @@ function answer(p){
   if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
   v.t=Date.now();
   const took=Math.round(performance.now()-asked0);
-  v.ms=!good?[]:unclean||took>FAST.longest?v.ms:[...v.ms,Math.max(1,took)].slice(-3);
+  v.ms=!good?[]:unclean||took>TIME.pause?v.ms:[...v.ms,Math.max(1,took)].slice(-3);
   S.items[key]=v;v.ok=good&&(v.ok||(/111$/.test(v.h)&&quick(key)))?1:0; // det som sitter försvinner bara vid fel svar
   put(KEY,S);
   const party=score(good,before);if(daily&&!good)daily.bad=true;
