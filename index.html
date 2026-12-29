@@ -23,13 +23,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #app{max-width:600px;min-height:100%;margin:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
-#app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring,#app.prog>:not(.g),#app:not(.prog) .g{display:none!important}
-.brand{font:700 clamp(28px,8.4vw,38px)/1.2 var(--font);letter-spacing:-.01em;margin:-6px 0 0;text-align:center}
-.name{margin:4px 0 0;text-align:center;font-weight:600;font-size:14px;color:var(--dim)}
+#app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring,#app.prog>:not(.g),#app:not(.prog) .g,#app.stats>:not(.o),#app:not(.stats) .o{display:none!important}
+.top{display:flex;align-items:center;gap:8px;margin:-4px 0 0 4px}.brand{flex:1;font:700 clamp(23px,7.6vw,38px)/1.2 var(--font);letter-spacing:-.01em;margin:0}
+.name{margin:4px 0 0 4px;font-weight:600;font-size:14px;color:var(--dim)}
 .tip{margin:10px 2px 0;font-size:18px;font-weight:700;line-height:1.3}
 header{display:flex;gap:8px;align-items:center}
-.chip,.lvl,.seg button,#listen button,#day,summary{border:1px solid var(--edge);background:var(--tap)}
-.chip:active,.lvl:active,.seg button:active,#listen button:active,#day:active,summary:active{background:var(--edge);transform:scale(.98)}
+.chip,.lvl,.seg button,#listen button,#day,#me{border:1px solid var(--edge);background:var(--tap)}
+.chip:active,.lvl:active,.seg button:active,#listen button:active,#day:active,#me:active{background:var(--edge);transform:scale(.98)}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;font-size:15px}
 .back::before{content:"‹";margin-right:7px;font-size:20px;line-height:1}
 .chip.small{position:relative;min-height:32px;padding:0 12px;margin:-2px 0;font-size:14px}.chip.small::after{content:"";position:absolute;inset:-7px -4px}
@@ -38,20 +38,24 @@ header{display:flex;gap:8px;align-items:center}
 #home{margin-right:auto}
 #q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 #rad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;height:5px;margin:-2px 0}#rad i{border-radius:3px;background:var(--track);transition:background .3s}#rad .y{background:var(--status)}
-#me{display:flex;align-items:center;gap:14px;padding:2px 4px 6px}#me svg{flex:none;width:76px;height:76px}#me>div,#cheer .track{flex:1}
+#me,#me2{display:flex;align-items:center;gap:14px;text-align:left}#me{width:100%;padding:8px 14px 10px 10px;border-radius:18px}#me::after{content:"›";margin-left:-4px;font-size:22px;color:var(--dim)}#me svg,#me2 svg{flex:none;width:76px;height:76px}#me>div,#me2>div,#cheer .track{flex:1}
 .who{font-size:19px;font-weight:700;line-height:1.25}.sub{font-size:14px;line-height:1.35;color:var(--dim)}
 .meter{height:6px;margin-top:7px;border-radius:3px;background:var(--track);overflow:hidden}.meter i{display:block;height:100%;background:var(--status);border-radius:3px}
-#cheer{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
-#cheer>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:var(--box);border:1px solid var(--line);text-align:center}
-#cheer svg{width:132px;height:132px}#cheer h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#cheer p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}#cheer .two{display:flex;gap:10px}#cheer .two .go{font-size:17px;padding:0 6px}
+#cheer,#hello{position:fixed;inset:0;z-index:6;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
+#cheer>div,#hello>div{width:100%;max-width:400px;margin:auto;padding:20px;border-radius:22px;background:var(--box);border:1px solid var(--line);text-align:center}
+#cheer svg{width:132px;height:132px}#hello svg{display:block;width:min(56%,30vh);margin:0 auto}#hello ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;text-align:left;display:grid;gap:10px}#hello li{counter-increment:s;display:flex;gap:12px;align-items:baseline;line-height:1.35}#hello li::before{content:counter(s);font-weight:700;font-size:20px;color:var(--status);width:14px;flex:none}#cheer h2,#hello h2{margin:4px 0 8px;font-size:26px;line-height:1.2}#hello h2{font-size:24px;margin-top:10px}#hello .go{width:100%;min-height:52px;margin-top:18px}#cheer p,#hello p{margin:0 0 6px;font-size:16px;line-height:1.4}#cheer .go{width:100%;min-height:52px;margin-top:14px}#cheer .two{display:flex;gap:10px}#cheer .two .go{font-size:17px;padding:0 6px}
 #day{width:100%;padding:14px 16px;border-radius:18px;text-align:left;display:flex;align-items:center;gap:12px}#day span{flex:1}#day b{display:block;font-size:19px;line-height:1.25}#day small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}#day em{flex:none;font-style:normal;font-weight:700;font-size:16px;padding:9px 16px;border-radius:14px;background:var(--go);color:var(--dark)}#day.done em{background:none;color:var(--ink);padding-right:0}#day.done em::after{content:"›";margin-left:8px}
+/* Dra nedåt för att ladda om */
+html{overscroll-behavior-y:none}
+#pull{position:fixed;top:-44px;left:50%;z-index:8;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--box);border:1px solid var(--line);box-shadow:0 2px 10px #0008;display:grid;place-items:center;opacity:0;pointer-events:none}
+#pull i{width:18px;height:18px;border-radius:50%;border:3px solid var(--track);border-top-color:var(--status)}#pull.back0{transition:transform .25s,opacity .25s}#pull.on i{border-color:var(--status);border-top-color:var(--track)}#pull.load i{animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:var(--box);border:1px solid var(--line)}
 #card h2{margin:0 0 12px;font-size:23px;line-height:1.2}#card h3{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--dim)}#card p{margin:0;font-size:16px;line-height:1.42}
 #cardtop{position:sticky;top:-16px;z-index:1;margin:-22px -20px 0;padding:14px 20px 8px;border-radius:22px 22px 0 0;background:var(--box)}
 #tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
-#info{width:32px;padding:0;border-radius:16px;font:italic 700 18px/1 Georgia,serif}#info::after{inset:-7px}
+#info,#hi{width:32px;padding:0;border-radius:16px;font:italic 700 18px/1 Georgia,serif}#hi{flex:none;width:44px;border-radius:22px;font-size:22px}#info::after{inset:-7px}
 #card table{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px}#card th,#card td{padding:5px 4px;text-align:left;border-bottom:1px solid var(--line)}#card thead th{color:var(--dim);font-size:14px;font-weight:600}
 #card #chart{table-layout:fixed;width:calc(100% + 20px);margin:8px -10px 10px;font-size:clamp(13px,3.9vw,16px)}#chart th,#chart td{padding:6px 0!important;text-align:center!important;white-space:nowrap}#chart small{display:block;font-weight:500;font-size:12px}#chart tbody tr:nth-child(odd){background:#ffffff0a}#chart .here{box-shadow:inset 0 0 0 1.5px var(--status)}
 #demo svg{display:block;overflow:visible;margin:0 auto;width:100%;height:clamp(120px,var(--vh,100dvh) - 292px - var(--ex,0px),400px)}#demo text{font-weight:700;text-anchor:middle;font-family:inherit}#demo p{min-height:1.42em;margin:2px 0 8px!important;text-align:center;font-size:clamp(14px,4.1vw,17px)!important;font-weight:600}
@@ -94,7 +98,7 @@ header{display:flex;gap:8px;align-items:center}
 .lvl>i{flex:none;width:26px;font:700 20px/1.2 var(--font);text-align:center;color:var(--c,var(--dim))}
 .lvl span{flex:1}.lvl b{display:block;font-size:17px;line-height:1.25}.lvl small{display:block;font-size:14px;line-height:1.35;color:var(--dim)}
 .lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl .stat{color:var(--dim);font-variant-numeric:tabular-nums;margin-top:5px}.lvl .stat b{display:inline;font-size:inherit;color:var(--status)}.lvl .meter{max-width:none}.lvl .meter i{min-width:3px}
-#xp{float:right;color:var(--status);font-variant-numeric:tabular-nums}
+.xp{float:right;color:var(--status);font-variant-numeric:tabular-nums}
 .lvl em.some{color:var(--status)}
 #progs{display:grid;gap:8px}#progs .st{color:var(--ink);font-weight:600;font-size:15px}
 #bars{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px}#bars div{min-width:0;padding:4px 0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--dim);font-size:13px;font-weight:600;border:1.5px solid transparent;white-space:nowrap}#bars div{position:relative}#bars div::before{content:"";position:absolute;left:-4px;top:15%;height:70%;width:1px;background:var(--edge)}
@@ -104,11 +108,15 @@ header{display:flex;gap:8px;align-items:center}
 #fb #info,#fb #help{position:absolute;bottom:calc(100% + 1px);margin:0}#fb #info{left:0;width:44px;min-height:44px;border-radius:22px;font-size:22px}#fb #info::after{content:none}#fb #help{right:0;padding:0 11px}
 #fb{position:relative;flex-shrink:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
-.pts table{width:100%;table-layout:fixed;border-spacing:3px;margin:0 -3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
-.pts th{font-weight:600;color:var(--dim);padding:2px 0}.pts tbody th{color:var(--ink);font-size:17px}.pts th:first-child{width:32px;text-align:left}
-.pts td{height:32px;text-align:center;border-radius:7px;background:#ffffff0b;white-space:nowrap;color:#ffffff40}.pts td.sit{box-shadow:inset 0 0 0 2px var(--status)}
-.pts .z{opacity:.35}
-.pts .r{color:var(--ok);font-weight:700}.pts .f{color:var(--bad);font-weight:700;margin-left:5px}
+/* Kartan: fylld = sitter, blå ton = på väg, tom = inte provad */
+#map h3{margin:18px 2px 2px;font-size:16px}#map table{width:calc(100% + 8px);margin:0 -4px;table-layout:fixed;border-spacing:4px;font-size:15px}
+#map th{font-weight:600;color:var(--dim);padding:4px 0}#map thead th{position:sticky;top:0;z-index:1;background:var(--bg)}#map tbody th{color:var(--ink);font-size:17px}#map th:first-child{width:38px}#map .mo th:first-child{width:44px}
+#map td{padding:0}#map td button,#key i{border:1px solid var(--edge);background:var(--tap);border-radius:9px;color:var(--dark);font-weight:700}#map td button{display:block;width:100%;height:44px;padding:0}
+#map .way,#key .way{background:#3f5f8c;border-color:#5f88c0;color:var(--ink)}#map .sit,#key .sit{background:var(--status);border-color:var(--status)}
+#map .way::before,#key .way::before{content:"•"}#map .sit::before,#key .sit::before{content:"✓"}#map [aria-pressed=true]{outline:3px solid #fff;outline-offset:-1px}
+#key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--dim);margin:8px 2px 0}#key span{display:flex;align-items:center;gap:7px}#key i{width:24px;height:24px;border-radius:7px;font-style:normal;text-align:center;line-height:22px;font-size:14px}
+#cell{position:sticky;bottom:8px;z-index:2;min-height:78px;padding:11px 14px;border-radius:14px;background:var(--box);border:1px solid var(--line);box-shadow:0 0 0 8px var(--bg);font-size:15px;line-height:1.4;color:var(--dim);display:flex;flex-direction:column;justify-content:center}#cell b{font-size:18px;color:var(--ink)}#cell em{font-style:normal;font-weight:700;color:var(--status)}#cell .r{color:var(--ok)}#cell .f{color:var(--bad)}
+.note{margin:12px 2px 4px;font-size:14px;color:var(--dim)}#reset{align-self:start;margin-bottom:8px}
 #fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
 #deck{margin-top:auto}
 #piano{position:relative;height:clamp(112px,18vh,180px);transition:filter .3s}
@@ -120,13 +128,10 @@ header{display:flex;gap:8px;align-items:center}
 #piano .hit{background:var(--ok);color:var(--dark)}#piano .miss{background:var(--bad);color:var(--dark)}
 #piano .hit::before,#piano .miss::before{content:"✓";position:absolute;left:0;right:0;bottom:36px;text-align:center;font-size:20px}#piano .miss::before{content:"✕"}#piano .b::before{bottom:auto!important;top:3px;font-size:15px!important}
 #snd{display:flex;align-items:center;gap:8px}#snd i{width:36px;height:22px;border-radius:11px;background:#465069;position:relative;transition:background .15s}#snd i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff;transition:transform .15s}#snd[aria-checked=true] i{background:var(--ok)}#snd[aria-checked=true] i::after{transform:translateX(14px)}
-details{color:var(--dim)}details p{padding:0 2px}details[open] summary{margin-bottom:12px}
-summary{min-height:48px;padding:0 14px;border-radius:14px;color:var(--ink);display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
-details p{margin:0 0 12px}
 @media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
 @media(orientation:landscape) and (max-height:520px){
-#app:not(.menu,.prog){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
-#app:not(.menu,.prog)>:not(#ring){grid-column:2}
+#app:not(.menu,.prog,.stats){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
+#app:not(.menu,.prog,.stats)>:not(#ring){grid-column:2}
 #ring,.home #ring{grid-column:1;grid-row:1/6;width:min(46vw,var(--vh,100dvh) - 16px);height:auto;min-height:0;align-self:center;margin:0}
 .home{align-content:start}.home #ring{align-self:start;grid-row:1/12}
 #app.play{min-height:0;grid-template-rows:auto auto auto minmax(0,1fr) auto}
@@ -134,15 +139,17 @@ details p{margin:0 0 12px}
 #piano{height:clamp(96px,var(--vh,100dvh)*.36,170px)}
 }
 @media(orientation:landscape) and (max-height:520px){#card.show{max-width:660px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto 1fr auto;column-gap:20px}#card.show #pane0{display:contents}#card.show #demo{grid-area:1/1/5/2}#card.show #cardtop{margin:0;padding:0 0 8px;grid-column:2}#card.show #sheeth{grid-column:2;margin:0;font-size:20px}#card.show #listen{grid-column:2;margin-top:8px;align-content:start}#card.show .go{grid-column:2;margin-top:10px;min-height:46px}#card.show #demo:not(.still) svg{height:calc(var(--vh,100dvh) - 96px)}#card.show #demo.still{align-content:center}}
+@media(orientation:landscape) and (max-height:520px){#hellopic{display:none}#hello ol{gap:6px}#cell{min-height:0;padding:8px 14px}}
 @media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}#bars{gap:2px 4px}.play.bar #fb{font-size:12px;line-height:1.15}#bars div,#bars.long div{padding:0;border-width:1px;font-size:11px;line-height:1.1}#bars b,#bars.long b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="pull" aria-hidden="true"><i></i></div>
 <main id="app" class="menu">
   <p class="name m">Key Roulette</p>
-  <h1 class="brand m">Lär dig kvintcirkeln</h1>
-  <div id="me" class="m"></div>
+  <div class="top m"><h1 class="brand">Lär dig kvintcirkeln</h1><button class="chip" id="hi" type="button" aria-label="Vad är Key Roulette?">i</button></div>
+  <button id="me" class="m" type="button"></button>
   <button id="day" class="m" type="button"></button>
   <h2 class="tip m">Välj en nivå som passar dig.</h2>
   <div id="levels" class="m"></div>
@@ -170,29 +177,13 @@ details p{margin:0 0 12px}
   <div class="lab h" id="modebar"><span id="modelab" aria-live="polite"></span><button class="chip small" id="wipe" type="button">Rensa</button></div>
   <div class="seg h" id="modes" role="group" aria-labelledby="modelab"></div>
   <button class="go h" id="play" type="button">Spela</button>
-  <details class="m" id="pdet">
-    <summary>Poäng per tonart och ackord</summary>
-    <p>Första siffran är rätt, den andra är fel. Ljus ram betyder att det sitter: tre rätta svar i rad, vart och ett på under tre sekunder.</p>
-    <div class="pts" id="pts"></div>
-  </details>
-  <details class="m" id="how">
-    <summary>Så funkar det</summary>
-    <p><b>Dagens övning:</b> tio frågor som spelet väljer. Mest sådant som är på väg att sitta, lite repetition och ibland något nytt. Avbryter du kan du fortsätta samma dag.</p>
-    <p>Börja var du vill, alla nivåer är öppna. Siffran till höger och stapeln visar hur många av nivåns svar som sitter. Under står dina rätt och fel på just den nivån.</p>
-    <p><b>XP:</b> ett rätt svar på under tre sekunder ger 10 XP, ett långsammare ger 5 och ett fel ger 0. XP minskar aldrig. Figurens titel följer hur många ackord som sitter, inte XP.</p>
-    <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
-    <p><b>Kvarteret:</b> tänk varje spalt som ett hus. I är hemma, IV och V bor i husen bredvid. vi bor hemma hos I, ii hos IV och iii hos V. vii° bor längst in hos I och vill alltid hem till I.</p>
-    <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Tonartens sju ackord ligger intill varandra: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
-    <p>Tryck i mitten av cirkeln. Brickorna lyser upp en stund och stannar på en tonart. Den behåller sin färg, brickan du ska gissa glittrar och visar steget, till exempel V?, och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. Tryck på en bricka med namn för att höra ackordet.</p>
-    <p><b>Egen övning:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Du får ett ackord per tonart, i din ordning. Varvet går hela cirkeln runt.</p>
-    <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
-    <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och markerar det.</p>
-    <p><b>Rätt i rad:</b> strecken ovanför cirkeln visar hur många du har i rad. Ett fel börjar om räkningen, inget annat händer. Din figur växer med hur många ackord som sitter och går aldrig bakåt.</p>
-    <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. <b>Stöd</b> visar var stegen (IV, V, ii och så vidare) ligger, men inte vad ackorden heter. Missar du får du ta om det, och det kommer oftare. Svarar du rätt men långsamt kommer det också tillbaka, tills du svarar på under tre sekunder. Svar med Stöd räknas som rätt, men då mäts ingen tid. En tonart får ljus kant på cirkeln när allt du radat upp sitter i den.</p>
-    <p><b>♯ eller ♭:</b> de svarta tangenterna byter namn efter tonarten. Till höger på cirkeln används ♯, till vänster ♭, så att varje bokstav bara finns en gång i skalan. I C-dur står båda namnen.</p>
-    <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
-    <button class="chip" id="reset" type="button">Nollställ framsteg</button>
-  </details>
+  <header class="o"><button class="chip back" id="back3" type="button">Tillbaka</button><h2 style="font-size:18px;margin:0 0 0 4px">Så ligger du till</h2></header>
+  <div id="me2" class="o"></div>
+  <div id="key" class="o"><span><i class="sit"></i>sitter</span><span><i class="way"></i>på väg</span><span><i></i>inte provad</span></div>
+  <div id="map" class="o"></div>
+  <div id="cell" class="o" role="status"></div>
+  <p class="note o">Ett ackord sitter när du har svarat rätt tre gånger i rad, varje gång på under tre sekunder. Ett rätt svar ger 10 XP om det är så snabbt, annars 5. Titeln följer hur många ackord som sitter. Allt sparas på den här enheten.</p>
+  <button class="chip o" id="reset" type="button">Nollställ framsteg</button>
 
   <div id="fb" class="p"><button class="chip small" id="info" type="button" aria-label="Förklaring">i</button><span id="fbt" role="status"></span><button class="chip" id="help" type="button" aria-pressed="false">Stöd</button></div>
   <div id="deck" class="p">
@@ -205,6 +196,14 @@ details p{margin:0 0 12px}
   <h2 id="cheerh"></h2>
   <div id="cheert"></div>
   <div class="two"><button class="go alt" id="more" type="button" hidden>10 till</button><button class="go" id="onward" type="button">Fortsätt</button></div>
+</div></section>
+
+<section id="hello" role="dialog" aria-modal="true" aria-labelledby="helloh" hidden><div>
+  <div id="hellopic"></div>
+  <h2 id="helloh">Välkommen till Key Roulette</h2>
+  <p>Här lär du dig kvintcirkeln.</p>
+  <ol><li>Välj en nivå, eller ta Dagens övning.</li><li>Cirkeln frågar, du svarar på pianot.</li><li>Tryck på katten och se vad som sitter.</li></ol>
+  <button class="go" id="hellogo" type="button">Sätt i gång</button>
 </div></section>
 
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth" hidden><div id="card">
@@ -231,6 +230,7 @@ details p{margin:0 0 12px}
   <tr><th scope="row">vii°</th><td>Små med °: dim</td><td>B°</td></tr>
   <tr><th scope="row">V/ii</th><td>V till ii</td><td>A7</td></tr>
   </tbody></table>
+  <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B.</p>
   <p>Spelet frågar bara efter V, eftersom v inte hör till durtonartens egna ackord.</p>
   <h3>Ackord i alla durtonarter</h3>
   <p>Varje rad är en tonart. Tonarten är samma som I.</p>
@@ -263,14 +263,14 @@ const SEC={A:["2",3],B:["3",5],C:["4",0],D:["5",2],E:["m",4]};
 const ROLE={x:["2",1],y:["3",-1],z:["m",0]};const TOKEY={x:"ett steg medurs",y:"ett steg moturs",z:"rakt utanför mollackordet"};Object.assign(DEG,{x:"som ii",y:"som iii",z:"som vi"});
 const ackord="4523md",expand=m=>[...m.replace("s","ABCDE").replace("w","xyz")];
 const LEVELS=[ // 7 och 8 ligger sist, eftersom platsen är nyckeln för sparat
-  ["54","Durgrannarna","Hitta IV och V, durackorden i husen bredvid.",["IV och V, de två durackorden närmast grundackordet I.", "Tänk att varje spalt på cirkeln är ett hus. I är hemma. V bor ett steg medurs och IV ett steg moturs. I C är V alltså G och IV är F.", "I, IV och V räcker för en vanlig tolvtaktersblues. Hittar du dem i alla tonarter kan du spela den var som helst."]],
+  ["54","Grannarna i dur","Hitta IV och V, durackorden i husen bredvid.",["IV och V, de två durackorden närmast grundackordet I.", "Tänk att varje spalt på cirkeln är ett hus. I är hemma. V bor ett steg medurs och IV ett steg moturs. I C är V alltså G och IV är F.", "I, IV och V räcker för en vanlig tolvtaktersblues. Hittar du dem i alla tonarter kan du spela den var som helst."]],
   ,   // plats 1 och 2 är tomma: nivåerna Hela varvet och Mollsläktingen är borttagna
   ,
-  [ackord,"Hela kvarteret","Hitta alla ackord som hör till en tonart.",["Ett av de sex ackord som hör ihop med I. Tillsammans är de tonartens sju ackord.", "Durgrannarna IV och V bor på var sin sida. Mollgrannarna ii, vi och iii bor innanför. vii° bor längst in hemma hos I.", "De flesta enkla låtar håller sig mest till de här ackorden. Kan du dem blir det lättare att hitta ackorden på gehör."]],
+  [ackord,"Hela kvarteret","Hitta alla ackord som hör till en tonart.",["Ett av de sex ackord som hör ihop med I. Tillsammans är de tonartens sju ackord.", "Grannarna i dur, IV och V, bor på var sin sida. Grannarna i moll, ii, vi och iii, bor innanför. vii° bor längst in hemma hos I.", "De flesta enkla låtar håller sig mest till de här ackorden. Kan du dem blir det lättare att hitta ackorden på gehör."]],
   ["w","Var hör ackordet hemma?","Få ett mollackord och hitta dess tre durtonarter.",["Tonarten där ett mollackord hör hemma. Först där det är ii, sedan där det är iii och sist där det är vi.", "Dm är ii i C, ett steg medurs från Dm. Det är iii i B♭, ett steg moturs, och vi i F, rakt utanför.", "Ackordet blir en dörr mellan tonarter. Via Am kan du gå från C till F eller G."]],
   ["4523m","Progressioner","De vanligaste ackordföljderna, i alla tonarter."],
   ["s","Secondary dominant","Hitta dominanten till ett annat ackord i tonarten.",["Dominanten till ett annat ackord än grundackordet. V/ii betyder V till ii.", "Hitta först målet, gå sedan ett steg medurs. V/ii i C: ii är Dm, och ett steg medurs från D ligger A. Svaret är A7.", "A7 drar mot Dm. Spela den precis före målet, så känns nästa ackord väntat och musiken får rörelse."]],
-  ["23m","Mollgrannarna","Hitta ii, iii och vi, tonartens tre mollackord.",["ii, iii och vi, de tre mollackorden i tonarten.", "De bor i mollringen. vi bor i samma hus som I, ii i samma hus som IV och iii i samma hus som V. I C är det Am, Dm och Em.", "Mollgrannen delar två av tre toner med durackordet i samma hus. Byt F mot Dm eller C mot Am, så låter det mörkare men passar fortfarande."]],
+  ["23m","Grannarna i moll","Hitta ii, iii och vi, tonartens tre mollackord.",["ii, iii och vi, de tre mollackorden i tonarten.", "De bor i mollringen. vi bor i samma hus som I, ii i samma hus som IV och iii i samma hus som V. I C är det Am, Dm och Em.", "Mollgrannen delar två av tre toner med durackordet i samma hus. Byt F mot Dm eller C mot Am, så låter det mörkare men passar fortfarande."]],
   ["d","Knasgrannen","Hitta vii°, det oroliga ackordet längst in.",["vii°, tonartens enda dimackord.", "Det bor längst in i samma hus som I. I C är det B°.", "Det är spänt och vill hem till I. Det påminner om V, eftersom B° är de tre översta tonerna i G7. Lyssna på B° och sedan C, så hör du hur spänningen släpper."]],
 ];
 // Ordningen på framsidan. Platsen i LEVELS är fast, eftersom sparade framsteg hör till den.
@@ -331,8 +331,6 @@ const clock=skip=>{if(mode==="r")peeked=tableOpen();asked0=performance.now();unc
 const tableOpen=()=>!$("sheet").hidden&&!$("pane1").hidden;
 document.addEventListener("visibilitychange",()=>{unclean=true});
 const streak=k=>it(k).h.match(/1*$/)[0].length;
-// Tabell: en rad per tonart, en kolumn per ackord
-const grid=(keys,types,get,row=KEYS)=>`<table><thead><tr><th></th>${types.map(t=>`<th scope="col">${t==="r"?"Varv":DEG[t]}</th>`).join("")}</tr></thead><tbody>${keys.map(k=>`<tr><th scope="row">${row[k]}</th>${types.map(t=>{const x=k+":"+t,g=get(x);return `<td data-x="${x}" class="${sits(x)?"sit":""}">${g&&(g[0]||g[1])?`<span class="r${g[0]?"":" z"}">${g[0]}</span><span class="f${g[1]?"":" z"}">${g[1]}</span>`:"·"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
 const itemsFor=k=>expand(mode).map(t=>k+":"+t);
 const learned=k=>mode!==""&&itemsFor(k).every(sits);
 const scope=()=>mode==="r"?ALL:sel;          // i Varvet övas alla brickor, valet styr var ljuset stannar
@@ -525,10 +523,31 @@ $("snd").onclick=()=>{
 const weak=()=>ALL.filter(k=>!learned(k));
 const SETS=[["Lätta",()=>EASY],["Alla",()=>ALL],["Sitter inte än",weak]];
 const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
-function points(){
-  const all=x=>[it(x).r||0,it(x).f||0],any=l=>ALL.some(k=>[...l].some(t=>it(k+":"+t).t));
-  $("pts").innerHTML=grid(ALL,[...ackord+"r"],all)+(any("ABCDE")?grid(ALL,[..."ABCDE"],all):"")+(any("xyz")?grid(ALL,[..."xyz"],all,MINOR):"");
+// Kartan över hur man ligger till: en rad per tonart, en kolumn per ackord. Extra delar syns när de är provade.
+const known=x=>it(x).r+it(x).f>0,stage=x=>sits(x)?"sit":known(x)?"way":"";
+const STAGE={sit:"Sitter",way:"På väg","":"Inte provad"};
+const chart=(types,row,head)=>`<table class="${row===MINOR?"mo":""}"><thead><tr><th scope="col">${head}</th>${types.map(t=>`<th scope="col">${t==="r"?"Varv":DEG[t]}</th>`).join("")}</tr></thead><tbody>${ALL.map(k=>`<tr><th scope="row">${row[k]}</th>${types.map(t=>{const x=k+":"+t,g=stage(x);return `<td><button type="button" data-x="${x}" class="${g}" aria-pressed="false" aria-label="${title(k,t)}: ${STAGE[g]}"></button></td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+const title=(k,t)=>t==="r"?`V i ${KEYS[mod(k-1)]} är ${KEYS[k]}`:ROLE[t]?`${MINOR[k]} är ${DEG[ROLE[t][0]]} i ${KEYS[mod(k+ROLE[t][1])]}`:`${DEG[t]} i ${KEYS[k]} är ${chordName(k,t)}`;
+function mapped(){
+  clearTimeout(party);clearTimeout(party0);box=null;quiet();
+  screen="stats";$("app").className="stats";showMe();
+  const any=l=>ALL.some(k=>[...l].some(t=>known(k+":"+t)));
+  $("map").innerHTML=chart([..."2345md",...(any("r")?["r"]:[])],KEYS,"I")+(any("xyz")?`<h3>Var hör ackordet hemma?</h3>${chart([..."xyz"],MINOR,"")}`:"")+(any("ABCDE")?`<h3>Secondary dominant</h3>${chart([..."ABCDE"],KEYS,"I")}`:"");
+  $("cell").innerHTML="Tryck på en ruta för att se rätt, fel och svarstid.";
+  scrollTo(0,0);
 }
+function cellInfo(x){
+  const [k,t]=x.split(":"),v=it(x),g=stage(x),l=[...v.ms].sort((a,b)=>a-b),ms=l.length&&(l[l.length>>1]+l[l.length-1>>1])/2;
+  let fast=0;while(fast<v.ms.length&&v.ms.at(-1-fast)<TIME.know)fast++;
+  const left=Math.max(1,3-Math.min(streak(x),fast));
+  return `<b>${title(+k,t)}</b><span><em>${STAGE[g]}</em>${g?` · <span class="r">${v.r} rätt</span> · <span class="f">${v.f} fel</span>${ms?` · oftast ${(ms/1000).toFixed(1).replace(".",",")} s`:""}`:""}</span>${g==="way"?`<span>${left===1?"Ett snabbt rätt svar":left===2?"Två snabba rätt i rad":"Tre snabba rätt i rad"} till, så sitter det.</span>`:""}`;
+}
+$("map").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  for(const o of $("map").querySelectorAll("[aria-pressed=true]"))o.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-pressed","true");$("cell").innerHTML=cellInfo(b.dataset.x);
+};
+$("me").onclick=mapped;$("back3").onclick=menu;
 // Framsidan: nivåerna. Framstegen räknas ur samma poäng som resten av spelet.
 let level=-1,info={};   // per nivå: 1 = rutan är läst, 2 = första frågan är besvarad
 try{const o=JSON.parse(localStorage.getItem("key-roulette_info"));if(o&&typeof o==="object")info=o}catch(e){}
@@ -538,7 +557,7 @@ function menu(){
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
   $("levels").innerHTML=ORDER.map((i,n)=>{const l=LEVELS[i],[a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(n*.9+9.5,0,true)}"><i>${n+1}</i><span><b>${l[1]}</b><small>${l[2]}</small>${stat(i===5?PROG.map(x=>x[0]):[String(i)],a,b)}</span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
   $("ownstat").innerHTML=stat(["egen"],0,1).replace(/^<small[^>]*>|<\/small>$/g,"");
-  showMe();showDay();points();scrollTo(0,0);
+  showMe();showDay();scrollTo(0,0);
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;if(level===5){progs();return}mode=LEVELS[level][0];sel=ALL;start()}};
 // Välj en progression
@@ -566,7 +585,6 @@ function home(){
   $("modes").innerHTML=PICK.map(([v,sub])=>btn(v,DEG[v],sub,mode.includes(v),mode.indexOf(v)+1)).join("")+btn("alla","Alla","sju",mode.length===6&&!mode.includes("s"),0)+btn("r","Varvet","runt",mode==="r",0);
   $("modelab").innerHTML=mode?"Öva på":"Tryck i den ordning du vill öva";
   $("wipe").disabled=!mode;$("wipe").style.visibility=mode?"":"hidden";$("play").disabled=!mode;
-  points();
   tiles();
 }
 const choose=()=>{mine=[mode,sel];put(PREF,{seq:mode,sel});home()};
@@ -832,7 +850,7 @@ function track(){
   const n=rank(),c=sitting(),up=RANKS[n+1],from=RANKS[n][0];
   return `<div class="sub">${screen==="play"?`${xpText()}. `:""}${c} ackord sitter. ${up?`${Math.max(1,up[0]-c)} kvar till ${up[1]}.`:"Du är på toppen."}</div><div class="meter"><i style="width:${up?Math.max(0,Math.round(100*(c-from)/(up[0]-from))):100}%"></i></div>`;
 }
-const showMe=()=>{const n=rank();$("me").innerHTML=cat(n)+`<div><div class="who"><span id="xp">${xpText()}</span>${RANKS[n][1]}</div>${track()}${run5.best>1?`<div class="sub" style="margin-top:5px">Rekord: ${run5.best} rätt i rad</div>`:""}</div>`};
+const showMe=()=>{const n=rank();$(screen==="stats"?"me2":"me").innerHTML=cat(n)+`<div><div class="who"><span class="xp">${xpText()}</span>${RANKS[n][1]}</div>${track()}${run5.best>1?`<div class="sub" style="margin-top:5px">Rekord: ${run5.best} rätt i rad</div>`:""}</div>`};
 function showRad(){
   const n=run5.now,f=n&&n%10===0?10:n%10;
   $("rad").setAttribute("aria-label",`${n} rätt i rad`);$("rad").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<f?"y":""}"></i>`).join("");
@@ -1011,13 +1029,43 @@ function tap(e){
 ring.addEventListener("click",tap);
 ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}});
 
-menu();
-if("serviceWorker" in navigator){
-  const had=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-  // Ny version hämtad: ladda om, men aldrig mitt i ett spel
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&screen!=="play")location.reload()});
+/* välkomsten: första gången spelet öppnas, sedan bakom i-knappen på framsidan */
+const HI="key-roulette_hej";
+function hello(){
+  $("hellopic").innerHTML=`<svg viewBox="25 25 310 310" aria-hidden="true">${picture({tiles:{0:["land","C"]},on:[1,"V?"],keys:{},hub:["V","i C?"]}).h}</svg>`;
+  $("hello").hidden=false;$("hello").scrollTop=0;$("hellogo").focus({preventScroll:true});
 }
+function bye(){$("hello").hidden=true;put(HI,1)}
+$("hi").onclick=hello;$("hellogo").onclick=bye;
+$("hello").onclick=e=>{if(e.target===$("hello"))bye()};
+$("hello").addEventListener("keydown",e=>{if(e.key==="Escape")bye()});
+
+menu();
+try{if(!localStorage.getItem(HI))hello()}catch(e){}
+// Startar man eller laddar om hämtas alltid senaste versionen, och den sparade visas när nätet inte svarar (sw.js)
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* dra nedåt längst upp laddar om, även från hemskärmen. Webbläsarens egen variant stoppas, så att det bara sker en gång,
+   och i ett spel händer inget, så att man inte tappar omgången. */
+let pull=null,loading=false;
+const PULL=80,shut=()=>[...document.querySelectorAll("#hello,#sheet,#cheer")].every(e=>e.hidden);
+const drawPull=d=>{const e=$("pull");e.style.transform=`translateY(${d?Math.min(d*.6,64)+(d>=PULL?6:0):0}px) rotate(${d*3}deg)`;e.style.opacity=Math.min(1,d/40);e.classList.toggle("on",d>=PULL)};
+document.addEventListener("touchstart",e=>{
+  pull=e.touches.length===1&&!loading&&scrollY<=0&&shut()&&!(e.target.closest&&e.target.closest("#piano"))?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,on:false}:null;$("pull").classList.remove("back0");
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!pull)return;
+  const dx=e.touches[0].clientX-pull.x,dy=e.touches[0].clientY-pull.y;
+  if(!pull.on){if(e.touches.length>1||dy<-6||Math.abs(dx)>Math.max(8,dy)){pull=null;return}if(dy<6)return;pull.on=true}
+  if(e.cancelable)e.preventDefault();
+  if(screen!=="play"){pull.d=Math.max(0,dy);drawPull(pull.d)}
+},{passive:false});
+const letGo=ok=>{
+  if(!pull)return;const go=ok&&pull.d>=PULL;pull=null;$("pull").classList.add("back0");
+  if(!go){drawPull(0);return}
+  loading=true;$("pull").classList.add("load");location.reload();
+};
+document.addEventListener("touchend",()=>letGo(true));document.addEventListener("touchcancel",()=>letGo(false));
 }
 </script>
 </body>

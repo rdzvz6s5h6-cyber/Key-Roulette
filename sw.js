@@ -1,5 +1,6 @@
-// Visar den sparade versionen direkt och hämtar en ny i bakgrunden till nästa gång.
-const CACHE = "key-roulette-28";
+// Sidan hämtas från nätet när den öppnas eller laddas om. Utan nät, eller efter WAIT ms, visas den sparade.
+const CACHE = "key-roulette-29";
+const WAIT = 2500;
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -11,11 +12,15 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;
-  const key = e.request.mode === "navigate" ? "./" : e.request;
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(key);
-    const net = fetch(e.request).then(r => { if (r.ok) return c.put(key, r.clone()).then(() => r); return r; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-    return net;
-  }));
+  const page = e.request.mode === "navigate", key = page ? "./" : e.request;
+  const cache = caches.open(CACHE);
+  const net = fetch(page ? new Request("./", { cache: "no-cache" }) : e.request)
+    .then(async r => { if (r.ok) await (await cache).put(key, r.clone()); return r; });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith((async () => {
+    const hit = await (await cache).match(key);
+    if (!hit) return net;
+    if (!page) return hit;
+    return Promise.race([net.then(r => r.ok ? r : hit).catch(() => hit), new Promise(ok => setTimeout(ok, WAIT, hit))]);
+  })());
 });
