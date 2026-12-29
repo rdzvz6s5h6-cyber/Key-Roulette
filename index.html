@@ -49,6 +49,11 @@ header{display:flex;gap:8px;align-items:center}
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#0a0d15d9;padding:16px;display:flex}
 #card{width:100%;max-width:440px;margin:auto;padding:22px 20px 20px;border-radius:22px;background:var(--box);border:1px solid var(--line)}
 #card h2{margin:0 0 12px;font-size:23px;line-height:1.2}#card h3{margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--dim)}#card p{margin:0;font-size:16px;line-height:1.42}
+#cardtop{position:sticky;top:-16px;z-index:1;margin:-22px -20px 0;padding:14px 20px 8px;border-radius:22px 22px 0 0;background:var(--box)}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+#info{width:32px;padding:0;border-radius:16px;font:italic 700 18px/1 Georgia,serif}#info::after{inset:-7px}
+#card table{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px}#card th,#card td{padding:5px 4px;text-align:left;border-bottom:1px solid var(--line)}#card thead th{color:var(--dim);font-size:14px;font-weight:600}
+#card #chart{table-layout:fixed;width:calc(100% + 20px);margin:8px -10px 10px;font-size:clamp(13px,3.9vw,16px)}#chart th,#chart td{padding:6px 0!important;text-align:center!important;white-space:nowrap}#chart small{display:block;font-weight:500;font-size:12px}#chart tbody tr:nth-child(odd){background:#ffffff0a}#chart .here{box-shadow:inset 0 0 0 1.5px var(--status)}
 #card .go{width:100%;min-height:52px;margin-top:18px}
 #listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
 #ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -144,7 +149,7 @@ details p{margin:0 0 12px}
     <button class="chip" id="help" type="button" aria-pressed="false">Stöd</button>
     <button class="chip" id="snd" type="button" role="switch" aria-checked="true">Ljud<i></i></button>
   </header>
-  <div id="score" class="p"><span id="nth"></span><button class="chip small" id="info" type="button">Förklaring</button><span id="now"></span></div>
+  <div id="score" class="p"><span id="nth"></span><button class="chip small" id="info" type="button" aria-label="Förklaring">i</button><span id="now"></span></div>
   <div id="rad" class="p" role="img"></div>
   <div id="bars" class="p" role="img" hidden></div>
   <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
@@ -193,12 +198,32 @@ details p{margin:0 0 12px}
 </div></section>
 
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheeth" hidden><div id="card">
+  <div id="cardtop"><button class="chip back" id="away" type="button">Tillbaka</button></div>
   <h2 id="sheeth"></h2>
+  <div id="tabs"><button class="chip" type="button" data-t="0">Så funkar det</button><button class="chip" type="button" data-t="1">Siffrorna</button></div>
+  <div id="pane0">
   <h3>Vad du letar efter</h3><p id="what"></p>
   <h3>Så hittar du det</h3><p id="how2"></p>
   <h3>Därför är det användbart</h3><p id="why"></p>
   <div id="names"><h3>♯ eller ♭?</h3><p>Till höger på cirkeln har tonarterna ♯, till vänster ♭. Varje bokstav används bara en gång i skalan: B-dur är B C♯ D♯ E F♯ G♯ A♯. Därför heter samma tangent G♯ i E-dur och A♭ i E♭-dur.</p></div>
   <div id="listen"></div>
+  </div>
+  <div id="pane1" hidden>
+  <h3>Vad betyder siffrorna?</h3>
+  <p>Siffran säger vilken ton i skalan ackordet börjar på. I C-dur är C ton 1, D ton 2, E ton 3 och så vidare. Sättet att skriva säger vilken sorts ackord det är.</p>
+  <table id="signs"><thead><tr><th scope="col">Skrivs</th><th scope="col">Betyder</th><th scope="col">I C-dur</th></tr></thead><tbody>
+  <tr><th scope="row">V</th><td>Stora: dur</td><td>G</td></tr>
+  <tr><th scope="row">v</th><td>Små: moll</td><td>Gm</td></tr>
+  <tr><th scope="row">ii</th><td>Tvåan, i moll</td><td>Dm</td></tr>
+  <tr><th scope="row">vii°</th><td>Små med °: dim</td><td>B°</td></tr>
+  <tr><th scope="row">V/ii</th><td>V till ii</td><td>A7</td></tr>
+  </tbody></table>
+  <p>Spelet frågar bara efter V, eftersom v inte hör till durtonartens egna ackord.</p>
+  <h3>Ackord i alla durtonarter</h3>
+  <p>Varje rad är en tonart. Tonarten är samma som I.</p>
+  <table id="chart"></table>
+  <p id="peek">Har du en fråga framme räknas svaret som rätt eller fel, men inte mot att ackordet sitter, eftersom tabellen visar svaret.</p>
+  </div>
   <button class="go" id="begin" type="button">Börja</button>
 </div></section>
 
@@ -286,7 +311,9 @@ const quick=k=>it(k).ms.length===3&&it(k).ms.every(x=>x<TIME.know);
 // Hur gärna ett ackord ska komma tillbaka: 5 efter fel eller nytt, 1 när det sitter
 const need=k=>sits(k)?(slow(k)?1.5:1):unsure(k)?4.5:Math.max(slow(k)?3:2,5-streak(k));
 let asked0=0,unclean=true; // unclean: tiden säger inget, till exempel för att Stöd var på
-const clock=skip=>{asked0=performance.now();unclean=!!skip||support||document.hidden};
+let peeked=false; // tabellen med alla ackord har varit öppen under frågan: svaret räknas, men inte mot "sitter"
+const clock=skip=>{if(mode==="r")peeked=tableOpen();asked0=performance.now();unclean=!!skip||support||peeked||document.hidden||!$("sheet").hidden};
+const tableOpen=()=>!$("sheet").hidden&&!$("pane1").hidden;
 document.addEventListener("visibilitychange",()=>{unclean=true});
 const streak=k=>it(k).h.match(/1*$/)[0].length;
 // Tabell: en rad per tonart, en kolumn per ackord
@@ -596,24 +623,41 @@ function sheet(){
   $("sheeth").textContent=name;["what","how2","why"].forEach((id,i)=>{$(id).textContent=t[i]});
   $("names").hidden=level!==0;
   $("listen").innerHTML=level===6?CADENCE.map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a==="Utan"?"Utan secondary dominant":"Med secondary dominant"}</small></button>`).join(""):g?`<button type="button" data-c="0">▶ Lyssna<small>Så låter den i C-dur</small></button>`:"";
-  $("begin").textContent=info[runKey()]?"Tillbaka":"Börja";
+  $("begin").textContent=spins||info[runKey()]?"Fortsätt":"Börja";tab(0);
   $("sheet").hidden=false;$("sheet").scrollTop=0;$("begin").focus({preventScroll:true});
+}
+// Två delar: nivåns förklaring, och vad siffrorna betyder med alla tonarters ackord
+function tab(n){
+  hush();
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",+b.dataset.t===n);
+  $("pane0").hidden=n!==0;$("pane1").hidden=n!==1;$("sheet").scrollTop=0;
+  if(n!==1)return;
+  if(phase==="ask"){peeked=true;unclean=true}
+  $("peek").hidden=phase!=="ask";
+  const T=["1",..."23",..."45","m","d"],here=phase==="ask"&&!/[rw]/.test(mode)?land:-1;
+  $("chart").innerHTML=`<thead><tr>${T.map((t,i)=>`<th scope="col">${step(t)}<small>${i+1}</small></th>`).join("")}</tr></thead><tbody>${ALL.map(k=>`<tr${k===here?' class="here"':""}>${T.map(t=>t==="1"?`<th scope="row">${KEYS[k]}</th>`:`<td>${chordName(k,t)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+// Tillbaka: till spelet om det är i gång, annars dit man kom ifrån utan att en omgång startas
+function away(){
+  if(spins){closeSheet();return}
+  quiet();$("sheet").hidden=true;leave();
 }
 function closeSheet(){
   quiet();$("sheet").hidden=true;
   if(!info[runKey()]){info[runKey()]=1;put("key-roulette_info",info)}
   if(phase==="spin"&&!spins)spin();else $("ring").focus({preventScroll:true});
 }
-$("info").onclick=sheet;
+$("info").onclick=sheet;$("away").onclick=away;$("begin").onclick=closeSheet;
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(+b.dataset.t)};
 $("sheet").onclick=e=>{
-  const b=e.target.closest("[data-c]");if(!b){if(!e.target.closest("#listen"))closeSheet();return}
+  const b=e.target.closest("[data-c]");if(!b){if(e.target===$("sheet")&&spins)closeSheet();return}
   // Exemplet spelas även om ljudet är av, eftersom man själv bad om det
   hush();const on=sound;sound=true;wake();
   const l=level===5?bars().map(t=>[t==="1"?0:cellPc(cell(0,t)),+/[23m]/.test(t)]):CADENCE[b.dataset.c][2];
   if(ctx)l.forEach(([p,q],i)=>chord(p,q===7?[0,4,7,10]:q?[0,3,7]:[0,4,7],i*(l.length>5?.65:1.05)));
   sound=on;
 };
-$("sheet").addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("sheet").addEventListener("keydown",e=>{if(e.key==="Escape")away()});
 // Ledtråd under den första frågan på en ny nivå
 function guide(c){
   const at=KEYS[land];
@@ -768,7 +812,7 @@ function draw(k,types){
   return l[i];
 }
 function stop(){
-  state={[home5()]:"land"};label7={};phase="ask";was=allDone();
+  state={[home5()]:"land"};label7={};phase="ask";peeked=tableOpen();was=allDone();
   queue=mode==="w"?[..."xyz"].map(t=>({k:mod(land+ROLE[t][1]),t})):mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):(cadence()?[...mode]:[daily?daily.plan[daily.n][2]:level>=0?draw(land,expand(mode)):mode[(spins-1)%mode.length]]).map(x=>{const t=x==="s"?draw(land,"ABCDE"):x;return {k:cell(land,t),t,...(SEC[t]?{aim:cell(land,SEC[t][0])}:{})}});
   asked=queue.map(c=>c.t);
   $("piano").classList.remove("off");
@@ -791,7 +835,7 @@ function answer(p){
   if(p===cellPc(base())&&p!==cellPc(queue[0].k)){chord(p,mode==="w"?[0,3,7]:undefined);return}
   const c=queue.shift(),good=p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
   const before=rank();
-  v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
+  v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;if(!good||!peeked)v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
   if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
   v.t=Date.now();
   const took=Math.round(performance.now()-asked0);

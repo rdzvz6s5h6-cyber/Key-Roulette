@@ -1,5 +1,5 @@
 // Visar den sparade versionen direkt och hämtar en ny i bakgrunden till nästa gång.
-const CACHE = "key-roulette-23";
+const CACHE = "key-roulette-24";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
