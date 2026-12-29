@@ -5,83 +5,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Key Roulette</title>
 <meta name="description" content="Lär dig kvintcirkeln: snurra hjulet och gissa de dolda brickorna.">
-<meta name="theme-color" content="#080a14">
+<meta name="theme-color" content="#0a0b14">
 <meta name="apple-mobile-web-app-title" content="Key Roulette">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="limelight.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#080a14;--card:#12162a;--line:#2b3358;--ink:#e9ecf5;--dim:#a3abc8;--gold:#e8b84a;--gold2:#ffd97a;--ok:#6fd6a0;--bad:#ff8a80}
+@font-face{font-family:Limelight;src:url(limelight.woff2) format("woff2");font-display:swap}
+:root{--bg:#0a0b14;--line:#353a58;--ink:#f3f1ea;--dim:#abb0c8;--gold:#e3b558;--gold2:#ffe0a0;--ok:#6fd6a0;--bad:#ff8f85}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button{font:inherit;color:inherit;cursor:pointer}
+body{color-scheme:dark;background:radial-gradient(120% 60% at 50% 32%,#3a1420 0,#1a0f1c 45%,var(--bg) 100%) var(--bg) no-repeat;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-#app{max-width:560px;min-height:100%;margin:auto;padding:8px 12px 14px;display:flex;flex-direction:column;gap:6px}
+#app{max-width:600px;min-height:100%;margin:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
+#app.home .p,#app.play .h{display:none!important}
+.brand{font:400 clamp(34px,10.5vw,50px)/1.05 Limelight,Georgia,serif;margin:6px 0 0;text-align:center;color:var(--gold2)}
 header{display:flex;gap:8px;align-items:center}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:#1a1f3c;font-weight:700;font-size:15px}
-#stepb{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:8px;border-radius:4px;background:#1a1f3c;overflow:hidden}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#ffffff0d;font-weight:600;font-size:15px}
+.chip:disabled{opacity:.4;cursor:default}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#1d1408}
+#home{margin-right:auto}
+.bar{height:4px;border-radius:2px;background:#ffffff1c;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
-h1{font-size:21px;line-height:1.2;margin:4px 0 0;text-align:center;text-wrap:balance}
-#ring{display:block;margin:0 auto;width:min(100%,50vh);width:min(100%,50dvh);min-width:250px;flex:none}
-#ring text{font-weight:800;text-anchor:middle;pointer-events:none;font-family:inherit}
-.tile.tap{cursor:pointer}.tile.new{transform-box:fill-box;transform-origin:center;animation:flip .3s}@keyframes flip{from{transform:scale(.1,1)}}.tile.on path{animation:glow 1.1s infinite alternate}@keyframes glow{to{stroke:#fff}}
-#fb{min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:16px}
+#q{font-size:22px;line-height:1.2;margin:4px 0 0;text-align:center;text-wrap:balance;min-height:27px}
+#ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.play{height:100vh;height:100dvh}
+.home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 372px,100%);width:clamp(220px,100dvh - 372px,100%);height:auto}
+#ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
+#ring.free{touch-action:none;cursor:grab}
+.tile.tap{cursor:pointer}
+.tile.new text{transform-box:fill-box;transform-origin:center;animation:flip .3s}
+@keyframes flip{from{transform:scale(.05,1)}}
+.tile.on .face{animation:glow .9s infinite alternate}
+@keyframes glow{to{stroke:#fff}}
+.lab{margin:4px 0 -2px;font-size:15px;font-weight:600;color:var(--dim)}
+.rowx{display:flex;gap:8px}.rowx .chip{flex:1;padding:0 6px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1 1 auto;padding:0 6px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:600}
+.go{min-height:58px;border:0;border-radius:16px;background:linear-gradient(#ffe0a0,#e3b558);color:#1d1408;font-weight:800;font-size:20px;box-shadow:0 8px 24px #0008,inset 0 1px #fff8}
+.go:active{transform:translateY(1px)}
+#play{margin-top:8px}
+#fb{min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+#fb.free{text-align:left}#fb.free span{flex:1}
+#spin{flex:none;min-height:52px;padding:0 24px;font-size:18px;border-radius:14px}
+#score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
+#sum{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg) radial-gradient(100% 60% at 50% 20%,#3a1420,var(--bg));padding:28px 16px;display:flex}
+#sum>div{width:100%;max-width:440px;margin:auto}#sum h2{font:400 36px/1.05 Limelight,Georgia,serif;color:var(--gold2);text-align:center;margin:0 0 22px}
+.pts{display:grid;gap:6px;margin:0 0 18px}
+.pts div{display:grid;grid-template-columns:34px 1fr 62px 52px;align-items:center;gap:8px;font-size:15px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.pts b{font-size:19px;color:var(--ink)}.pts .r{color:var(--ok)}.pts .f{color:var(--bad)}.pts span{text-align:right;white-space:nowrap}
+.pts i{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#ffffff17}.pts i::before{content:"";width:var(--r);background:var(--ok)}.pts i::after{content:"";width:var(--f);background:var(--bad)}
+#sum p{text-align:center;color:var(--dim);margin:0 0 20px}#sum .go{width:100%}#sum .chip{width:100%;margin-top:10px;min-height:50px;border-radius:14px}
 #fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
-.go{min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--gold);color:#1a1405;font-weight:800}
-#piano{position:relative;height:clamp(112px,19vh,170px);touch-action:manipulation}
-#piano button{position:absolute;top:0;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;border:1px solid #10131f;border-radius:0 0 8px 8px;user-select:none;-webkit-user-select:none}
-.w{height:100%;width:14.2857%;background:#f4f1e6;color:#10131f!important;font-size:17px}
-.b{height:60%;width:10.4%;background:#171b30;z-index:1;font-size:14px;box-shadow:0 3px 0 #000}
-#piano .hit{background:var(--ok);color:#06150d!important}#piano .miss{background:var(--bad);color:#2a0503!important}
-#piano.off{opacity:.35}
-#play{position:relative;margin-top:auto}#spin{position:absolute;inset:0;margin:auto;width:min(80%,280px);height:64px;font-size:22px;z-index:3;box-shadow:0 6px 24px #000a}
-.panel{position:fixed;inset:0;background:#080a14;overflow:auto;padding:24px 16px;z-index:5}
-.panel>div{max-width:480px;margin:auto}
-.panel h2{font-size:32px;line-height:1.05;margin:0 0 14px}
-.panel p{margin:0 0 14px}
-.panel .go{width:100%;margin-top:6px}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;margin-bottom:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left}
-.row span{flex:1}.row b{display:block}.row small{color:var(--dim);font-size:14px}
-.row[aria-current=true]{border-color:var(--gold)}.row:disabled{opacity:.5;cursor:default}
-.link{background:none;border:0;padding:12px 0;min-height:44px;color:var(--dim);text-decoration:underline;font-size:15px}
-a{color:var(--gold2)}
-.big{font-size:56px;font-weight:800;line-height:1;color:var(--gold2)}
-@media(orientation:landscape) and (max-height:520px){#app{max-width:900px;display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:20px}#ring{grid-column:1;grid-row:1/7;width:min(46vw,92vh)}header,.bar,h1,#fb,#play{grid-column:2}}
+#deck{margin-top:auto}
+#piano{position:relative;height:clamp(116px,20vh,180px);transition:filter .3s}
+#piano.off{filter:brightness(.55)}
+#piano button{position:absolute;top:0;padding:0 0 9px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;border:1px solid #0a0b14;border-radius:0 0 8px 8px;user-select:none;-webkit-user-select:none}
+#piano .w{height:100%;width:14.2857%;background:linear-gradient(#d9d4c6,#fbf8ef 22%);color:#1c1e2a;font-size:17px}
+#piano .b{height:60%;width:10.4%;background:linear-gradient(#3a3d4e,#12131c 70%);z-index:1;font-size:14px;box-shadow:0 4px 5px #0008}
+#piano .hit{background:var(--ok);color:#06150d}#piano .miss{background:var(--bad);color:#2a0503}
+details{border-top:1px solid #ffffff1c;color:var(--dim)}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
+details p{margin:0 0 12px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--dim);text-decoration:underline}
+@media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
+@media(orientation:landscape) and (max-height:520px){#app{max-width:900px;display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:24px;grid-auto-rows:min-content}.play{height:auto}#ring,.home #ring{grid-column:1;grid-row:1/12;width:min(44vw,90vh);height:auto;align-self:start}#app>:not(#ring){grid-column:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main id="app">
-  <header>
-    <button class="chip" id="stepb" type="button">Nivå 1</button>
+<main id="app" class="home">
+  <h1 class="brand h">Key Roulette</h1>
+
+  <header class="p">
+    <button class="chip" id="home" type="button">Meny</button>
     <button class="chip" id="help" type="button">Tjuvkika</button>
     <button class="chip" id="snd" type="button" aria-pressed="false">Ljud av</button>
   </header>
-  <div class="bar" role="progressbar" aria-label="Nivåns framsteg" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div>
-  <h1 id="q" aria-live="polite"></h1>
-  <svg id="ring" viewBox="4 4 352 352" role="group" aria-label="Kvintcirkeln som roulettehjul"></svg>
-  <div id="fb" role="status"><span id="fbt"></span></div>
-  <div id="play"><div id="piano" role="group" aria-label="Svara på pianot"></div><button class="go" id="spin" type="button">Snurra</button></div>
+  <div class="bar p" role="progressbar" aria-label="Hur långt du kommit i omgången" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div>
+  <div id="score" class="p"><span id="nth"></span><span id="now"></span></div>
+  <h2 id="q" class="p" aria-live="polite"></h2>
+
+  <svg id="ring" viewBox="2 2 356 356" role="group" aria-label="Kvintcirkeln som roulettehjul"></svg>
+
+  <div class="lab h" id="keylab">Tryck på hjulet för att välja tonarter</div>
+  <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
+  <div class="lab h" id="modelab">Öva på</div>
+  <div class="seg h" id="modes" role="group" aria-labelledby="modelab"></div>
+  <button class="go h" id="play" type="button">Spela</button>
+  <details class="h" id="pdet">
+    <summary>Poäng per tonart</summary>
+    <div class="pts" id="pts"></div>
+  </details>
+  <details class="h" id="how">
+    <summary>Så funkar det</summary>
+    <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
+    <p>Svep på hjulet eller tryck på Snurra. Kulan landar på en tonart och du svarar på pianot. En omgång är tio snurr. I Varvet är den ett varv, alltså elva brickor.</p>
+    <p>Rätt och fel räknas på tonarten du fick frågan om. En tonart får guldkant när du har svarat rätt två gånger i rad utan att tjuvkika. Missar du kommer den oftare.</p>
+    <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
+    <button class="link" id="reset" type="button">Nollställ framsteg</button>
+  </details>
+
+  <div id="fb" class="p" role="status"><span id="fbt"></span><button class="go" id="spin" type="button">Snurra</button></div>
+  <div id="deck" class="p">
+    <div id="piano" role="group" aria-label="Svara på pianot"></div>
+  </div>
 </main>
 
-<section class="panel" id="intro" hidden><div>
-  <h2>Key Roulette</h2>
-  <p>Hjulet är kvintcirkeln med alla brickor dolda. Snurra, se var kulan landar och gissa brickorna bredvid.</p>
-  <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b><br>Landar kulan på C är V alltså G och IV är F.</p>
-  <p>Svara genom att trycka på tangenten. Hjulet självt står still, så C ligger alltid högst upp.</p>
-  <p style="color:var(--dim)">Tonerna heter som på ackordbladen: B är svenskt H, B♭ är svenskt B.</p>
-  <button class="go" id="start" type="button">Till hjulet</button>
-</div></section>
-
-<section class="panel" id="menu" hidden><div>
-  <h2>Nivåer</h2>
-  <div id="steps"></div>
-  <button class="go" id="close" type="button">Tillbaka till spelet</button>
-  <p style="color:var(--dim);font-size:15px;margin-top:18px">Framstegen sparas på den här enheten.</p>
-  <button class="link" id="reset" type="button">Nollställ framsteg</button>
+<section id="sum" role="dialog" aria-modal="true" aria-labelledby="sumh" hidden><div>
+  <h2 id="sumh">Omgången klar</h2>
+  <div class="pts" id="sumpts"></div>
+  <p id="sumt"></p>
+  <button class="go" id="again" type="button">Ny omgång</button>
+  <button class="chip" id="tohome" type="button">Meny</button>
 </div></section>
 
 <script>
@@ -90,57 +129,73 @@ a{color:var(--gold2)}
 const $=i=>document.getElementById(i);
 // Kvintcirkeln medurs. Varje steg är sju halvtoner upp.
 const KEYS=["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"];
-const pc=k=>k*7%12, mod=k=>(k+12)%12;
 const PCN=["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
-const HALF=[10,11,0,1,2,3,4],ALL=KEYS.map((_,k)=>k);
-const STEPS=[["Grannar, lätta","Kulan landar mellan B♭ och E. Gissa IV och V.",HALF],["Grannar, alla","Kulan kan landa var som helst. Gissa IV och V.",ALL],["Hela varvet","Gissa alla elva andra brickor.",ALL]];
-const KEY="key-roulette_v1";
-const ANS={"4":-1,"5":1,r:0};
+const ALL=KEYS.map((_,k)=>k),EASY=[10,11,0,1,2,3,4];
+const pc=k=>k*7%12, mod=k=>(k+12)%12;
+const MODES=[["45","IV och V"],["5","Bara V"],["4","Bara IV"],["r","Varvet"]];
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 // Rätt stavning där tonen har två namn
 function answerName(k,t){
   if(k===6&&t==="5")return "C♯ (samma tangent som D♭)";
   if(k===7&&t==="4")return "G♭ (samma tangent som F♯)";
-  return KEYS[mod(k+ANS[t])];
+  return KEYS[mod(k+(t==="5"?1:-1))];
 }
-const itemsOf=s=>STEPS[s][2].flatMap(k=>s===2?[k+":r"]:[k+":5",k+":4"]);
 
-/* framsteg: s=styrka 0-3, m=har suttit, t=senast svarat */
-let S={items:{},reset:0};
-function clean(r){
-  const o={items:{},reset:+(r&&r.reset)||0};
-  for(const [k,v] of Object.entries(r&&r.items||{}))
-    if(/^\d+:[45r]$/.test(k)&&v)o.items[k]={s:Math.max(0,Math.min(3,+v.s||0)),m:!!v.m,t:+v.t||0};
-  return o;
-}
-const it=k=>S.items[k]||{s:0,m:false,t:0};
-const stepDone=s=>itemsOf(s).every(k=>it(k).m);
-const stepProg=s=>{const l=itemsOf(s);return l.reduce((a,k)=>a+(it(k).m?2:Math.min(it(k).s,2)),0)/(2*l.length)};
-const openStep=()=>{let s=0;while(s<STEPS.length-1&&stepDone(s))s++;return s};
-const learned=k=>[k+":4",k+":5"].every(x=>it(x).m);
+/* sparat. s=styrka 0-3, m=har suttit, t=senast svarat */
+const KEY="key-roulette_v1",PREF="key-roulette_val";
+let S={items:{}},mode="45",sel=[...EASY];
+try{
+  for(const [k,v] of Object.entries((JSON.parse(localStorage.getItem(KEY))||{}).items||{}))
+    if(/^\d+:[45r]$/.test(k)&&v)S.items[k]={s:Math.max(0,Math.min(3,+v.s||0)),m:!!v.m,t:+v.t||0,r:+v.r||0,f:+v.f||0};
+}catch(e){}
+try{
+  const p=JSON.parse(localStorage.getItem(PREF));
+  if(MODES.some(m=>m[0]===p.mode))mode=p.mode;
+  const l=ALL.filter(k=>p.sel.includes(k));if(l.length)sel=l;
+}catch(e){}
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const it=k=>S.items[k]||{s:0,m:false,t:0,r:0,f:0};
+const total=k=>["4","5","r"].reduce((a,t)=>{const v=it(k+":"+t);return [a[0]+(v.r||0),a[1]+(v.f||0)]},[0,0]);
+const rows=l=>l.map(([k,[r,f]])=>{const n=r+f||1;return `<div><b>${KEYS[k]}</b><i style="--r:${100*r/n}%;--f:${100*f/n}%"></i><span class="${r?"r":""}">${r} rätt</span><span class="${f?"f":""}">${f} fel</span></div>`}).join("");
+const itemsFor=k=>[...mode].reverse().map(t=>k+":"+t);
+const learned=k=>itemsFor(k).every(x=>it(x).m);
+const scope=()=>mode==="r"?ALL:sel;          // i Varvet övas alla brickor, valet styr var kulan landar
+const allDone=()=>scope().every(learned);
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-
-/* hjulet: brickorna ligger still så att C alltid är klockan 12, bara kulan rör sig */
+/* hjulet */
 const at=(deg,r)=>{const a=deg*Math.PI/180;return [180+r*Math.sin(a),180-r*Math.cos(a)].map(v=>+v.toFixed(2))};
-const wedge=(k,r1,r2)=>{const a=k*30-14.4,b=k*30+14.4;return `M${at(a,r2)}A${r2} ${r2} 0 0 1 ${at(b,r2)}L${at(b,r1)}A${r1} ${r1} 0 0 0 ${at(a,r1)}Z`};
-$("ring").innerHTML=`<defs><linearGradient id="wood" x2=".7" y2="1"><stop stop-color="#a5643a"/><stop offset="1" stop-color="#4c2614"/></linearGradient><radialGradient id="hub" cx=".4" cy=".3"><stop stop-color="#2c3566"/><stop offset="1" stop-color="#10142b"/></radialGradient><radialGradient id="ball" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset="1" stop-color="#a9adbf"/></radialGradient></defs>
-<circle cx="180" cy="180" r="174" fill="url(#wood)"/><circle cx="180" cy="180" r="174" fill="none" stroke="#d99a63" stroke-width="1.5"/>
-<circle cx="180" cy="180" r="157" fill="#1b0f0a"/><circle cx="180" cy="180" r="157" fill="none" stroke="#e8b84a" stroke-width="2"/>
-<g fill="#e8b84a">${ALL.map(k=>{const [x,y]=at(k*30+15,165.5);return `<path d="M${x} ${y-5}l4 5-4 5-4-5z" transform="rotate(${k*30+15} ${x} ${y})"/>`}).join("")}</g>
+const arc=(k,r1,r2,g)=>{const a=k*30-15+g,b=k*30+15-g;return `M${at(a,r2)}A${r2} ${r2} 0 0 1 ${at(b,r2)}L${at(b,r1)}A${r1} ${r1} 0 0 0 ${at(a,r1)}Z`};
+const grad=(id,a,b,x="0",y="1")=>`<linearGradient id="${id}" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+$("ring").innerHTML=`<defs>${grad("wood","#8c4a2c","#30140c",".7")}${grad("gold","#fff0c2","#a8742a",".8")}
+<radialGradient id="red" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="146"><stop offset=".5" stop-color="#6e1420"/><stop offset="1" stop-color="#c2303e"/></radialGradient>
+<radialGradient id="blk" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="146"><stop offset=".5" stop-color="#0c0d15"/><stop offset="1" stop-color="#2b2e3f"/></radialGradient>
+<radialGradient id="hub" cx=".38" cy=".28" r=".8"><stop stop-color="#4a2230"/><stop offset="1" stop-color="#150b14"/></radialGradient>
+<radialGradient id="ball" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset="1" stop-color="#a5a9ba"/></radialGradient>
+<linearGradient id="shine" x2=".5" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<ellipse cx="180" cy="190" rx="172" ry="168" fill="#000" opacity=".35"/>
+<circle cx="180" cy="180" r="174" fill="url(#wood)" stroke="url(#gold)" stroke-width="2.5"/>
+<circle cx="180" cy="180" r="157" fill="#170a0a" stroke="url(#gold)" stroke-width="2.5"/>
+<g fill="url(#gold)">${ALL.map(k=>{const [x,y]=at(k*30+15,166);return `<path d="M${x} ${y-5}l3.6 5-3.6 5-3.6-5z" transform="rotate(${k*30+15} ${x} ${y})"/>`}).join("")}</g>
 <g id="tiles"></g>
-<circle cx="180" cy="180" r="70" fill="url(#hub)" stroke="#e8b84a" stroke-width="3"/><circle cx="180" cy="180" r="62" fill="none" stroke="#e8b84a" stroke-opacity=".35"/>
-<text id="mid" x="180" y="188" font-size="44" fill="#fff"></text><text id="mid2" x="180" y="216" font-size="20" fill="#ffd97a"></text>
-<g id="ballg"><ellipse cx="2" cy="3" rx="8" ry="7" fill="#000" opacity=".45"/><circle r="8" fill="url(#ball)"/></g>`;
-let ang=0,rad=149,raf=0;
-function put(){$("ballg").setAttribute("transform",`translate(${at(ang,rad)})`)}
-let state={}; // bricka -> "land" | "ok" | "bad"
-let shown=new Set();
+<circle cx="180" cy="180" r="142.5" fill="none" stroke="url(#gold)" stroke-width="2" pointer-events="none"/>
+<path d="M36 180a144 144 0 0 1 288 0a190 150 0 0 0-288 0z" fill="url(#shine)" pointer-events="none"/>
+<g pointer-events="none"><circle cx="180" cy="180" r="72" fill="url(#gold)"/><circle cx="180" cy="180" r="68" fill="url(#hub)"/><circle cx="180" cy="180" r="61" fill="none" stroke="#e3b558" stroke-opacity=".35"/>
+<text id="mid" x="180" y="190" font-size="46" fill="#fff"></text><text id="mid2" x="180" y="216" font-size="17" fill="#ffe0a0"></text></g>
+<g id="ballg" pointer-events="none"><ellipse cx="2" cy="3" rx="8" ry="7" fill="#000" opacity=".5"/><circle r="8" fill="url(#ball)"/></g>`;
+let ang=0,rad=149.5,rot=0,raf=0;
+function place(){
+  $("ballg").setAttribute("transform",`translate(${at(ang,rad)})`);
+  $("tiles").setAttribute("transform",`rotate(${rot} 180 180)`);
+}
+let screen="home",phase="spin",state={},shown=new Set(); // state: bricka -> "land" | "ok" | "bad"
 function tiles(peek){
+  const home=screen==="home";
   $("tiles").innerHTML=KEYS.map((n,k)=>{
-    const m=state[k],vis=!!m||peek,on=phase==="ask"&&k===target(),tap=phase==="ask"&&level===2&&!m;
-    const fill=m==="land"?"#ffd97a":m==="ok"?"#6fd6a0":m==="bad"?"#ff8a80":k%2?"#191b26":"#a02530";
-    const [x,y]=at(k*30,112),fresh=m&&!shown.has(k);if(m)shown.add(k);
-    return `<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${k}" ${tap?'role="button" tabindex="0"':'role="img"'} aria-label="${vis?n:"Dold bricka"}, klockan ${k||12}"><path d="${wedge(k,77,142)}" fill="${fill}" stroke="${on?"#ffd97a":learned(k)?"#e8b84a":"#0c0705"}" stroke-width="${on?4:2}" stroke-linejoin="round"/><text x="${x}" y="${y+8}" font-size="${vis?24:22}" fill="${m?"#10131f":vis?"#fff":"#ffffff99"}">${vis?n:"?"}</text></g>`;
+    const m=home?"":state[k],vis=home||!!m||peek,on=phase==="ask"&&k===target(),tap=home||(phase==="ask"&&mode==="r"&&!m),out=home&&!sel.includes(k);
+    const fill=m==="land"?"#ffe0a0":m==="ok"?"#6fd6a0":m==="bad"?"#ff8f85":k%2?"url(#blk)":"url(#red)";
+    const [x,y]=at(k*30,110),fresh=m&&!shown.has(k);if(m)shown.add(k);
+    const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, klockan ${k||12}`;
+    return `<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${k}" ${tap?`role="button" tabindex="0"`:`role="img"`} ${home?`aria-pressed="${!out}"`:""} aria-label="${lab}"><path class="face" d="${arc(k,74,142,on?1.2:.35)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="${on?"#ffe0a0":"#0a0508"}" stroke-width="${on?4:1.5}" stroke-linejoin="round"/>${learned(k)&&!on?`<path d="${arc(k,136,141,1.6)}" fill="#ffd97a"/>`:""}<text x="${x}" y="${y+8}" font-size="${vis?24:21}" fill="${m?"#15161f":vis?"#fff":"#ffffff80"}" ${out?'opacity=".45"':""}>${vis?n:"?"}</text></g>`;
   }).join("");
 }
 
@@ -152,71 +207,129 @@ function tiles(peek){
     return `<button type="button" class="${w>=0?"w":"b"}" data-p="${p}" style="left:${left}%">${n}</button>`;
   }).join("");
 }
+function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","miss");b.classList.add(c);setTimeout(()=>b.classList.remove(c),900)}
 
 /* ljud */
 let ctx=null,sound=false;
-function chord(p,when){
+function chord(p){
+  if(!sound||!ctx)return;
   [0,4,7].forEach(i=>{const f=440*2**((60+(p>6?p-12:p)+i-69)/12);[1,2,3].forEach((h,j)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.03+when;
+    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.03;
     o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime([.11,.04,.015][j],t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.75);
     o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.8)})});
 }
+function blip(){if(!sound||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type="triangle";o.frequency.value=1500;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.04)}
 $("snd").onclick=()=>{
   try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=!sound}catch(e){sound=false}
   $("snd").textContent=sound?"Ljud på":"Ljud av";$("snd").setAttribute("aria-pressed",sound);
 };
 
+/* framsidan */
+const weak=()=>ALL.filter(k=>!learned(k));
+const SETS=[["Lätta",()=>EASY],["Alla",()=>ALL],["Sitter inte än",weak]];
+const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
+function home(){
+  cancelAnimationFrame(raf);
+  screen="home";phase="spin";state={};queue=[];shown.clear();rot=0;ang=0;rad=149.5;
+  $("app").className="home";$("ring").classList.remove("free");
+  const n=sel.length,l=sel.filter(learned).length;
+  $("mid").textContent=n;$("mid2").textContent=n===1?"tonart":"tonarter";
+  $("keylab").textContent=l?`${l} av ${n} valda sitter (guldkant)`:mode==="r"?"Tryck på hjulet: var får kulan landa?":"Tryck på hjulet för att välja tonarter";
+  $("sets").innerHTML=SETS.map(([t,f],i)=>`<button class="chip" type="button" data-i="${i}" ${f().length?"":"disabled"} aria-pressed="${same(f(),sel)}">${t}</button>`).join("");
+  $("modes").innerHTML=MODES.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===mode}">${t}</button>`).join("");
+  $("pts").innerHTML=rows(ALL.map(k=>[k,total(k)]));
+  place();tiles();
+}
+const choose=()=>{put(PREF,{mode,sel});home()};
+function refocus(q){const e=document.querySelector(q);if(e)e.focus({preventScroll:true})}
+$("sets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.i;sel=[...SETS[i][1]()];choose();refocus(`#sets [data-i="${i}"]`)};
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.v;choose();refocus(`#modes [data-v="${mode}"]`)};
+function toggle(k){
+  if(!sel.includes(k))sel=ALL.filter(x=>x===k||sel.includes(x));
+  else if(sel.length>1)sel=sel.filter(x=>x!==k);
+  else {$("keylab").textContent="Minst en tonart måste vara vald.";return}
+  choose();
+}
+$("home").onclick=home;
+function start(){
+  screen="play";spins=0;won=false;game={};state={};shown.clear();rad=149.5;$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
+  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Svep på hjulet";
+  idle(mode==="45"?"Gissa grannarna: V medurs, IV moturs.":mode==="5"?"Gissa V, ett steg medurs.":mode==="4"?"Gissa IV, ett steg moturs.":"Fyll i alla elva brickor.");
+}
+$("play").onclick=$("again").onclick=start;
+$("tohome").onclick=()=>{$("sum").hidden=true;home()};
+function summary(){
+  $("sumh").textContent=won?(mode==="r"?"Du kan hela cirkeln":"Allt du valde sitter"):"Omgången klar";
+  const l=Object.entries(game).sort((a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0]),r=l.reduce((a,x)=>a+x[1][0],0),f=l.reduce((a,x)=>a+x[1][1],0);
+  $("sumpts").innerHTML=rows(l);
+  const next=won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":" Prova Varvet i menyn."):"";
+  $("sumt").textContent=(l.length?`Totalt ${r} rätt och ${f} fel.`:"Du tjuvkikade på alla, så inget räknades.")+next;
+  $("sum").hidden=false;$("again").focus();
+}
+let sure=0;
+$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);home()};
+
 /* spelet */
-let was=false,level=0,phase="spin",land=0,queue=[],peeked=false,t0=0,ok=0,tot=0,roundOk=0,tally=[];
-const target=()=>queue[0]&&queue[0].k, landed=()=>KEYS[land];
+let was=false,land=-1,queue=[],peeked=false,t0=0,spins=0,won=false,game={}; // game: tonart -> [rätt, fel] i omgången
+const rounds=()=>mode==="r"?1:10;
+const target=()=>queue[0]&&queue[0].k;
 function progress(){
-  $("stepb").textContent=`Nivå ${level+1} av 3`;
-  const p=Math.round(stepProg(level)*100);$("prog").style.width=p+"%";$("prog").parentNode.setAttribute("aria-valuenow",p);
+  const show=mode!=="r"&&land>=0&&phase!=="roll"&&spins>0;
+  if(show){const [r,f]=total(land);$("now").innerHTML=`${KEYS[land]}: <span class="r"><b>${r}</b> rätt</span> &nbsp;<span class="f"><b>${f}</b> fel</span>`}
+  else if(mode==="r"&&spins){const g=Object.values(game),r=g.reduce((a,x)=>a+x[0],0),f=g.reduce((a,x)=>a+x[1],0);$("now").innerHTML=`<span class="r"><b>${r}</b> rätt</span> &nbsp;<span class="f"><b>${f}</b> fel</span>`}
+  else $("now").textContent="";
+  const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:10,n=Math.max(0,done),p=Math.round(100*n/of);
+  $("nth").textContent=mode==="r"?`${n} av 11`:`Snurr ${Math.max(1,spins)} av 10`;
+  $("prog").style.width=p+"%";$("prog").parentNode.setAttribute("aria-valuenow",p);
 }
 // Svaga tonarter och sådana du inte sett på länge kommer oftare
 function pick(){
-  const now=Date.now(),l=STEPS[level][2].filter(k=>k!==land||phase==="first");
-  const w=l.map(k=>(level===2?[k+":r"]:[k+":4",k+":5"]).reduce((a,x)=>{const v=it(x);return a+(v.m?1:6)+(3-v.s)*2+Math.min(6,v.t?(now-v.t)/864e5:0)},0));
-  if(level===2)w.fill(1);
+  const now=Date.now();let l=sel.filter(k=>k!==land);if(!l.length)l=sel;
+  const w=l.map(k=>mode==="r"?1:itemsFor(k).reduce((a,x)=>{const v=it(x);return a+(v.m?1:6)+(3-v.s)*2+Math.min(6,v.t?(now-v.t)/864e5:0)},0));
   let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
   while(i<l.length-1&&(r-=w[i])>0)i++;
   return l[i];
 }
 function idle(text,cls){
-  phase="spin";queue=[];
-  $("spin").hidden=false;$("help").disabled=true;$("piano").classList.add("off");lock(true);
-  $("fb").className=cls||"";$("fbt").textContent=text;tiles();progress();
+  phase="spin";queue=[];$("ring").classList.add("free");
+  $("spin").hidden=false;$("help").disabled=true;$("piano").classList.add("off");
+  for(const b of $("piano").children)b.disabled=true;
+  $("fb").className="p free "+(cls||"");$("fbt").textContent=text;$("spin").textContent=spins>=rounds()?"Resultat":"Snurra";place();tiles();progress();
 }
-function lock(v){for(const b of $("piano").children)b.disabled=v}
-function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","miss");b.classList.add(c);setTimeout(()=>b.classList.remove(c),900)}
-function reset(){cancelAnimationFrame(raf);state={};shown.clear();rad=149;put();$("mid").textContent="";$("mid2").textContent="";$("q").textContent="Snurra hjulet";idle(STEPS[level][1])}
-function spin(){
-  if(phase!=="spin")return;
-  land=pick();phase="roll";state={};shown.clear();
-  $("spin").hidden=true;$("fb").className="";$("fbt").textContent="";$("q").textContent="Kulan rullar …";$("mid").textContent="";$("mid2").textContent="";tiles();
-  const a0=ang%360,d=1080+((land*30-a0)%360+360)%360;
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){ang=land*30;rad=137;put();stop();return}
-  const s0=performance.now();let tick=-1;
+function clear(){
+  if(!Object.keys(state).length)return;
+  state={};shown.clear();$("mid").textContent="";$("mid2").textContent="";$("fbt").textContent="";rad=149.5;place();tiles();
+}
+/* dir: 1 medurs, -1 moturs. speed: grader per millisekund från svepet */
+function spin(dir=1,speed=.8){
+  if(phase!=="spin"||screen!=="play")return;
+  if(spins>=rounds()){rot=0;place();summary();return}
+  land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("fb").className="p";progress();
+  $("spin").hidden=true;$("q").textContent="Kulan rullar …";$("fbt").textContent="";
+  if(calm()){rot=0;ang=land*30;rad=136;place();stop();return}
+  // Hjulet stannar alltid med C högst upp, kulan går åt andra hållet
+  const turns=speed>1.6?3:speed>.7?2:1,r0=rot,rd=dir*360*turns-r0;
+  const T=Math.max(1700,Math.min(3400,3*Math.abs(rd)/Math.max(speed,.1)));
+  const a0=((ang%360)+360)%360,ad=dir>0?-(720+(a0-land*30+720)%360):720+(land*30-a0+720)%360;
+  const s0=performance.now();let tick=null;
   const f=t=>{
-    const p=Math.max(0,Math.min(1,(t-s0)/2400)),e=1-(1-p)**3;ang=a0+d*e;
-    const q=Math.max(0,(p-.7)/.3);rad=149-12*q+Math.abs(Math.sin(q*9))*7*(1-q);put();
-    const n=Math.floor((ang+15)/30);if(n!==tick){tick=n;blip()}
-    if(p<1)raf=requestAnimationFrame(f);else stop();
+    const p=Math.max(0,Math.min(1,(t-s0)/T)),e=1-(1-p)**3,q=Math.max(0,(p-.68)/.32);
+    rot=r0+rd*e;ang=a0+ad*e;rad=149.5-13.5*q+Math.abs(Math.sin(q*9))*6*(1-q);
+    const n=Math.floor((ang-rot)/30);if(n!==tick){tick=n;blip()}
+    if(p<1){place();raf=requestAnimationFrame(f)}else{rot=0;ang=land*30;place();stop()}
   };
   raf=requestAnimationFrame(f);
 }
-function blip(){if(!sound||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type="triangle";o.frequency.value=1500;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.04)}
 function stop(){
-  ang=land*30;state[land]="land";phase="ask";roundOk=0;tally=[];was=stepDone(level);
-  queue=level===2?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[{k:mod(land+1),t:"5"},{k:mod(land-1),t:"4"}];
-  $("piano").classList.remove("off");lock(false);
-  $("mid").textContent=landed();$("fbt").textContent=level===2?"Medurs är V. Du kan också välja en annan bricka.":"Tryck på rätt tangent.";
-  if(sound&&ctx)chord(pc(land),0);
-  ask();
+  state={[land]:"land"};phase="ask";was=allDone();
+  queue=mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[...mode].reverse().map(t=>({k:mod(land+(t==="5"?1:-1)),t}));
+  $("piano").classList.remove("off");for(const b of $("piano").children)b.disabled=false;
+  $("mid").textContent=KEYS[land];$("fb").className="p";$("fbt").textContent=mode==="r"?"Medurs är V. Du kan också välja en annan bricka.":"Tryck på rätt tangent.";
+  chord(pc(land));ask();progress();
 }
 function ask(){
   const c=queue[0];peeked=false;t0=performance.now();$("help").disabled=false;
-  $("q").textContent=c.t==="r"?"Vad döljer den lysande brickan?":`Kulan landade på ${landed()}. Vad är ${c.t==="5"?"V":"IV"}?`;
+  $("q").textContent=c.t==="r"?"Vilken är den lysande brickan?":`Kulan landade på ${KEYS[land]}. Vad är ${c.t==="5"?"V":"IV"}?`;
   $("mid2").textContent=c.t==="r"?`${11-queue.length} av 11`:c.t==="5"?"V = ?":"IV = ?";
   tiles();
 }
@@ -225,48 +338,76 @@ function answer(p){
   const c=queue.shift(),good=p===pc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)},ms=performance.now()-t0;
   if(!good)v.s=0;else if(!peeked)v.s=v.s>=2&&ms>4000?v.s:Math.min(3,v.s+1);
   if(v.s>=2)v.m=true;
-  v.t=Date.now();S.items[key]=v;save();
-  tot++;if(good&&!peeked){ok++;roundOk++}
+  const gk=c.t==="r"?c.k:land;
+  if(!good||!peeked){v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;(game[gk]=game[gk]||[0,0])[good?0:1]++}
+  v.t=Date.now();S.items[key]=v;put(KEY,S);
+  
   state[c.k]=good?"ok":"bad";flash(pc(c.k),"hit");if(!good)flash(p,"miss");
   const name=c.t==="r"?(c.k===6?"F♯ (eller G♭)":KEYS[c.k]):answerName(land,c.t);
-  const msg=(good?"Rätt, ":"Nej, ")+(c.t==="r"?`det är ${name}.`:`${c.t==="5"?"V":"IV"} i ${landed()} är ${name}.`);
-  if(!good)tally.push(msg);
-  if(sound&&ctx)chord(pc(c.k),0);
-  if(queue.length){$("fb").className=good?"ok":"bad";$("fbt").textContent=msg;ask();progress();return}
-  const won=!was&&stepDone(level),n=level===2?11:2;
-  $("mid2").textContent=`${roundOk} av ${n}`;
-  $("q").textContent=won?(level<2?`Nivå ${level+1} klar!`:"Du kan hela cirkeln!"):level===2?`${roundOk} av 11 rätt`:`IV ← ${landed()} → V`;
-  const all=`Totalt ${ok} av ${tot} rätt.`;
-  idle(won&&level<2?`Nästa: ${STEPS[level+1][0].toLowerCase()}. ${STEPS[level+1][1]}`:tally.length&&level!==2?tally.join(" "):level===2?all:`${msg} ${all}`,tally.length&&!won?"bad":"ok");
-  if(won&&level<2){level++;progress()}
+  const msg=(good?"Rätt, ":"Nej, ")+(c.t==="r"?`det är ${name}.`:`${c.t==="5"?"V":"IV"} i ${KEYS[land]} är ${name}.`);
+  chord(pc(c.k));
+  if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").textContent=msg;ask();progress();return}
+  won=won||(!was&&allDone());
+  const short=t=>answerName(land,t).split(" ")[0];
+  $("mid2").textContent=mode==="r"?"klar":"";
+  $("q").textContent=mode==="r"?"Varvet är klart":`${KEYS[land]}: `+[...mode].map(t=>`${t==="5"?"V":"IV"} är ${short(t)}`).join(", ");
+  idle(msg,good?"ok":"bad");
 }
-$("spin").onclick=spin;
+$("spin").onclick=()=>spin();
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
-$("help").onclick=()=>{if(phase!=="ask")return;peeked=true;tiles(true);$("fb").className="";$("fbt").textContent="Räknas inte den här gången, men svara ändå."};
-const tap=e=>{
-  if(phase==="spin"){spin();return}
-  const g=e.target.closest(".tile.tap");if(!g)return;
-  const i=queue.findIndex(c=>c.k===+g.dataset.k);if(i>0){queue=[...queue.slice(i),...queue.slice(0,i)];const p=peeked;ask();peeked=p}
-};
-$("ring").addEventListener("click",tap);
-$("ring").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}});
+$("help").onclick=()=>{if(phase!=="ask")return;peeked=true;tiles(true);$("fb").className="p";$("fbt").textContent="Räknas inte den här gången, men svara ändå."};
 
-let sure=0;
-function menu(){
-  const o=openStep();
-  $("steps").innerHTML=STEPS.map(([n,d],s)=>`<button class="row" type="button" data-s="${s}" aria-current="${s===level}"><span><b>${n}</b><small>${d} ${stepDone(s)?"Klar.":Math.round(stepProg(s)*100)+" % klar."}${s===o&&!stepDone(s)?" Börja här.":""}</small></span></button>`).join("");
-  sure=0;$("reset").textContent="Nollställ framsteg";$("menu").hidden=false;$("close").focus();
+/* svep: hjulet följer fingret och fortsätter i samma riktning */
+const ring=$("ring");let drag=null,swiped=false;
+const pointer=e=>{const r=ring.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
+ring.addEventListener("pointerdown",e=>{
+  swiped=false;
+  if(screen!=="play"||phase!=="spin"||drag||e.button>0)return;
+  cancelAnimationFrame(raf);
+  drag={id:e.pointerId,a:pointer(e),x:e.clientX,y:e.clientY,on:false,log:[]};
+});
+addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    drag.on=true;swiped=true;clear();drag.a=pointer(e);
+  }
+  const a=pointer(e),d=((a-drag.a)%360+540)%360-180;drag.a=a;rot+=d;place();
+  drag.log.push([e.timeStamp,d]);while(drag.log.length>1&&e.timeStamp-drag.log[0][0]>90)drag.log.shift();
+});
+function release(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;if(!d.on)return;
+  const l=d.log.filter(x=>e.timeStamp-x[0]<120),v=l.length?l.reduce((a,x)=>a+x[1],0)/Math.max(16,e.timeStamp-l[0][0]):0;
+  rot=((rot%360)+540)%360-180;
+  if(Math.abs(v)>.12&&e.type==="pointerup"){spin(Math.sign(v),Math.abs(v));return}
+  // För långsamt: hjulet glider tillbaka
+  $("q").textContent="Svep lite snabbare";
+  const r0=rot,s0=performance.now();
+  const f=t=>{const p=calm()?1:Math.max(0,Math.min(1,(t-s0)/300));rot=r0*(1-p)**2;place();if(p<1)raf=requestAnimationFrame(f)};
+  raf=requestAnimationFrame(f);
 }
-$("stepb").onclick=menu;
-$("close").onclick=()=>{$("menu").hidden=true;t0=performance.now()};
-$("steps").onclick=e=>{const b=e.target.closest(".row");if(!b)return;level=+b.dataset.s;$("menu").hidden=true;reset()};
-$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}S={items:{},reset:Date.now()};save();level=ok=tot=0;$("menu").hidden=true;reset()};
-$("start").onclick=()=>{$("intro").hidden=true};
+addEventListener("pointerup",release);addEventListener("pointercancel",release);
+function tap(e){
+  if(swiped){swiped=false;return}
+  const g=e.target.closest(".tile");
+  if(screen==="home"){if(g){const k=+g.dataset.k;toggle(k);if(e.type==="keydown")refocus(`.tile[data-k="${k}"]`)}return}
+  if(phase==="spin"){spin();return}
+  if(!g||!g.classList.contains("tap"))return;
+  const i=queue.findIndex(c=>c.k===+g.dataset.k);
+  if(i>0){queue=[...queue.slice(i),...queue.slice(0,i)];const p=peeked;ask();peeked=p}
+}
+ring.addEventListener("click",tap);
+ring.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}});
 
-try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-level=openStep();reset();
-if(!Object.keys(S.items).length)$("intro").hidden=false;
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+home();
+if(!Object.keys(S.items).length)$("how").open=innerHeight>900;
+if("serviceWorker" in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // Ny version hämtad: ladda om, men aldrig mitt i ett spel
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&screen==="home")location.reload()});
+}
 }
 </script>
 </body>
