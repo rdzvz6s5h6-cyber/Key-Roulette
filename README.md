@@ -11,6 +11,6 @@ Allt ligger i `index.html`, och tonerna i `ljud/`. Det finns inget byggsteg.
 ## Ljud
 
 - Piano: [Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander) av Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-- Elpiano, marimba, vibrafon, nylongitarr, orgel och synt: Fluid Soundfont (FluidR3) via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Elpiano, marimba, vibrafon och orgel: Fluid Soundfont (FluidR3) via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 Tonerna är valda, förkortade, gjorda i mono, utjämnade i styrka, dämpade i diskanten (utom marimba och vibrafon) och hopsatta till en fil per ljud.
