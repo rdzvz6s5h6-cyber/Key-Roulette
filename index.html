@@ -427,8 +427,8 @@ function idle(text,cls){
   $("ring").setAttribute("tabindex","0");$("piano").classList.add("off");
   for(const b of $("piano").children)b.disabled=true;
   $("fb").className="p free "+(cls||"");$("fbt").innerHTML=text;
-  // Uppmaningen visas när omgången börjar, och efter varje svar tills man är van
-  if((!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Tryck";$("mid2").textContent="här"}
+  // Mitten säger alltid vad som händer härnäst
+  $("mid").textContent="Tryck";$("mid2").textContent="här";
   tiles();progress();
 }
 function clear(){
@@ -508,7 +508,6 @@ function answer(p){
   $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
   idle(msg+(done?`<br><b>${level<0?"Allt du valt sitter nu!":`Nivå ${level+1} sitter nu!${up?` Prova nivå ${level+2}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
-  if(mode==="r"){$("mid").textContent="Nytt";$("mid2").textContent="varv?"}
 }
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
 $("help").onclick=()=>{support=!support;$("help").setAttribute("aria-pressed",support);tiles()};
