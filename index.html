@@ -31,7 +31,7 @@ header{display:flex;gap:8px;align-items:center}
 #q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 #intro{margin:0;text-align:center;text-wrap:balance;font-size:15px;line-height:1.4}#intro:not([hidden])~#fb{min-height:24px}#intro b{color:var(--lamp)}
 #ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.play{height:100vh;height:100dvh}
+.play{height:100vh;height:var(--vh,100dvh)}
 .home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
 #ring.free{cursor:pointer}
@@ -65,16 +65,12 @@ header{display:flex;gap:8px;align-items:center}
 .lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl.done em{color:var(--ok)}
 #own{background:none;border-style:dashed}
 #fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
-#spin{flex:none;min-height:52px;padding:0 24px;font-size:18px;border-radius:14px}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
-#sum{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg);padding:28px 16px;display:flex}
-#sum>div{width:100%;max-width:440px;margin:auto}#sum h2{font:700 30px/1.15 var(--font);text-align:center;margin:0 0 22px}
 .pts table{width:100%;table-layout:fixed;border-spacing:3px;margin:0 -3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .pts th{font-weight:600;color:var(--dim);padding:2px 0}.pts tbody th{color:var(--ink);font-size:17px}.pts th:first-child{width:32px;text-align:left}
 .pts td{height:32px;text-align:center;border-radius:7px;background:#ffffff0b;white-space:nowrap;color:#ffffff40}.pts td.sit{box-shadow:inset 0 0 0 2px var(--lamp)}
 .pts .z{opacity:.35}
 .pts .r{color:var(--ok);font-weight:700}.pts .f{color:var(--bad);font-weight:700;margin-left:5px}
-#sum p{text-align:center;color:var(--dim);margin:0 0 20px}#sum .go{width:100%}#sum .chip{width:100%;margin-top:10px;min-height:50px;border-radius:14px}
 #fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
 #deck{margin-top:auto}
 #piano{position:relative;height:clamp(112px,18vh,180px);transition:filter .3s}
@@ -91,7 +87,16 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 details p{margin:0 0 12px}
 .link{background:none;border:0;padding:0;min-height:44px;color:var(--dim);text-decoration:underline}
 @media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
-@media(orientation:landscape) and (max-height:520px){#app:not(.menu){max-width:900px;display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:24px;grid-auto-rows:min-content}.play{height:auto}#ring,.home #ring{grid-column:1;grid-row:1/12;width:min(44vw,90vh);height:auto;align-self:start}#app:not(.menu)>:not(#ring){grid-column:2}}
+@media(orientation:landscape) and (max-height:520px){
+#app:not(.menu){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
+#app:not(.menu)>:not(#ring){grid-column:2}
+#ring,.home #ring{grid-column:1;grid-row:1/6;width:min(46vw,var(--vh,100dvh) - 16px);height:auto;min-height:0;align-self:center;margin:0}
+.home{align-content:start}.home #ring{align-self:start;grid-row:1/12}
+#app.play{min-height:0;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.play header{grid-row:1}#score{grid-row:2}#intro{grid-row:3;font-size:14px;line-height:1.35}#fb,#intro:not([hidden])~#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
+#piano{height:clamp(96px,var(--vh,100dvh)*.36,170px)}
+}
+@media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#intro,#fb,#intro:not([hidden])~#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -141,19 +146,11 @@ details p{margin:0 0 12px}
   </details>
 
   <p id="intro" class="p" hidden></p>
-  <div id="fb" class="p" role="status"><span id="fbt"></span><button class="go" id="spin" type="button" hidden>Visa resultat</button></div>
+  <div id="fb" class="p" role="status"><span id="fbt"></span></div>
   <div id="deck" class="p">
     <div id="piano" role="group" aria-label="Svara på pianot"></div>
   </div>
 </main>
-
-<section id="sum" role="dialog" aria-modal="true" aria-labelledby="sumh" hidden><div>
-  <h2 id="sumh">Omgången klar</h2>
-  <div class="pts" id="sumpts"></div>
-  <p id="sumt"></p>
-  <button class="go" id="again" type="button">Ny omgång</button>
-  <button class="chip" id="tohome" type="button">Meny</button>
-</div></section>
 
 <script>
 {
@@ -271,15 +268,15 @@ function tiles(){
   let h="";
   for(let ring=2;ring>=0;ring--)for(let k=0;k<12;k++){
     const c=ring*12+k,[r1,r2,rt,fs]=R[ring],m=home?"":state[c],on=phase==="ask"&&mode!=="w"&&c===target(),tap=home,out=home&&!sel.includes(k);
-    const n=names[c]||cellName(c),vis=home||!!m&&!on,label=on?(q.t==="r"?"V":DEG[q.t])+"?":vis?n:deg[c]||"",small=on?(label.length>4?.52:label.length>3?.72:.86):vis?1:.86;
+    const n=names[c]||cellName(c),vis=home||!!m&&!on,label=on?(q.t==="r"?"V":DEG[q.t])+"?":vis?n:deg[c]||"",small=on?(label.length>4?.46:label.length>3?.72:.86):vis?(ring===0&&label.length>2?.72:1):.86;
     // Under spelet betyder färg alltid något: ljus egen färg är tonarten, vitt och glittrande frågan, grönt rätt, rött med streck fel
     const wait=!m&&!on&&landed&&deg[c],glow=screen==="play"&&!spins;
-    const fill=on?"#f1f4ff":landed&&c===base()?tint(k,ring,true):m==="land"?"#94a1be":m==="ok"?"#a3dfbd":m==="bad"?"#f4aaa8":home||glow?tint(k,ring,vis):phase==="roll"?"#171d2a":used[ring]?"#2a3347":"#1d2432";
+    const fill=on?"#f1f4ff":landed&&c===base()&&(mode==="r"||m==="land")?tint(k,ring,true):m==="land"?"#94a1be":m==="ok"?"#a3dfbd":m==="bad"?"#f4aaa8":home||glow?tint(k,ring,vis):phase==="roll"?"#171d2a":used[ring]?"#2a3347":"#1d2432";
     const [x,y]=at(k*30,rt),fresh=m&&!shown.has(c);if(m)shown.add(c);
     const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, ${["dur","moll","dim"][ring]}, klockan ${k||12}`;
     // På framsidan är varje spalt en knapp. Bara durbrickan läses upp.
     const role=home&&ring?'aria-hidden="true"':tap?'role="button" tabindex="0"':'role="img"';
-    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${landing&&(on||m!=="land")?" fade":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="#11151f" stroke-width="2" stroke-linejoin="round"/>${wait?`<path d="${arc(k,r1+2.5,r2-2.5,1.6)}" fill="none" stroke="#94a1be" stroke-width="1.5" stroke-linejoin="round"/>`:""}${phase==="roll"?`<path class="lit" d="${arc(k,r1,r2,.3)}" fill="${tint(k,ring,true)}" stroke="#11151f" stroke-width="2" opacity="0"/>`:""}${on?sparks(k,r1,r2):""}${!ring&&learned(k)&&home?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"&&c!==base()?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${+(fs*small).toFixed(1)}" fill="${home||on||m&&m!=="aim"?"#161b28":"#c5cee2"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
+    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${landing&&(on||m!=="land")?" fade":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="#11151f" stroke-width="2" stroke-linejoin="round"/>${wait?`<path d="${arc(k,r1+2.5,r2-2.5,1.6)}" fill="none" stroke="#94a1be" stroke-width="1.5" stroke-linejoin="round"/>`:""}${phase==="roll"?`<path class="lit" d="${arc(k,r1,r2,.3)}" fill="${tint(k,ring,true)}" stroke="#11151f" stroke-width="2" opacity="0"/>`:""}${on?sparks(k,r1,r2):""}${!ring&&learned(k)&&home?`<path d="${arc(k,143,147.5,1.4)}" fill="#fff6e6" stroke="#11151f" stroke-width=".8"/>`:""}${m==="bad"&&(mode!=="r"||c!==base())?`<path d="${arc(k,r1+3.5,r2-3.5,3)}" fill="none" stroke="#161b28" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${+(fs*small).toFixed(1)}" fill="${home||on||m&&m!=="aim"?"#161b28":"#c5cee2"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
   }
   if(help&&mode!=="w")h+=frame(b);
   $("tiles").innerHTML=h;
@@ -304,6 +301,9 @@ function homeKey(){
 function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","miss");b.classList.add(c);setTimeout(()=>b.classList.remove(c),900)}
 
 /* ljud */
+// Höjden som faktiskt syns, utan webbläsarens fält
+const fit=()=>{if(!window.visualViewport||visualViewport.scale<1.01)document.documentElement.style.setProperty("--vh",innerHeight+"px")};
+fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300));if(window.visualViewport)visualViewport.addEventListener("resize",fit);
 let ctx=null,sound=true;
 try{sound=localStorage.getItem("key-roulette_ljud")!=="av"}catch(e){}
 // Telefonen släpper bara fram ljud efter en tryckning, så ljudet väcks vid varje tryck
@@ -391,40 +391,28 @@ function toggle(k){
 }
 $("home").onclick=leave;
 function start(){
-  screen="play";spins=0;won=false;game={};state={};shown.clear();$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
+  screen="play";spins=0;won=false;counted=false;game={};state={};shown.clear();$("app").className="play";scrollTo(0,0);
   $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Tryck på cirkeln för att börja";
   const old=t=>Object.keys(S.items).some(k=>t.includes(k.slice(-1))),tip=LEVELS[level]||(/[45]/.test(mode)&&LEVELS[0]);
   $("intro").hidden=!tip||(level<0?expand(tip[0]).every(old):seen.includes(level));if(tip)$("intro").innerHTML=tip[3];
   idle("");
 }
-$("play").onclick=$("again").onclick=start;
-$("tohome").onclick=()=>{$("sum").hidden=true;leave()};
-function summary(){
-  $("sumh").textContent=won?(mode==="r"?"Du kan hela cirkeln":"Allt du valde sitter"):"Omgången klar";
-  const l=Object.values(game),r=l.reduce((a,x)=>a+x[0],0),f=l.reduce((a,x)=>a+x[1],0);
-  const types=expand(mode),keys=ALL.filter(k=>types.some(t=>game[k+":"+t]));
-  // Många kolumner delas i två tabeller
-  $("sumpts").innerHTML=(types.length>6?[types.filter(t=>!SEC[t]),types.filter(t=>SEC[t])]:[types]).map(c=>grid(keys,c,x=>game[x],mode==="w"?MINOR:KEYS)).join("");
-  const [na,nb]=level<0?[]:count(LEVELS[level]),up=LEVELS[level+1];
-  const next=level>=0?` Nivå ${level+1}: ${na} av ${nb} sitter.${na===nb&&up?` Prova nivå ${level+2}, ${up[1]}.`:""}`:won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":" Rada upp något nytt i menyn."):"";
-  $("sumt").textContent=`Totalt ${r} rätt och ${f} fel.`+next;
-  $("sum").hidden=false;$("again").focus();
-}
+$("play").onclick=start;
 let sure=0;
-$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);seen=[];put("key-roulette_sett",seen);menu()};
+$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck igen så raderas alla framsteg";return}sure=0;$("reset").textContent="Nollställ framsteg";S={items:{}};put(KEY,S);seen=[];put("key-roulette_sett",seen);runs={};put("key-roulette_omg",runs);menu()};
 
 /* spelet */
-let was=false,land=-1,queue=[],spins=0,won=false,asked=[],last="",game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
+let was=false,land=-1,queue=[],spins=0,won=false,asked=[],game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
 const cadence=()=>mode==="25"&&level===5;    // bara ii–V–I har två frågor på samma tonart
-const rounds=()=>mode==="r"?1:mode==="w"||cadence()?5:10;
+// Hur många gånger varje nivå har övats. En omgång räknas när första frågan är besvarad.
+let runs={},counted=false;
+try{const o=JSON.parse(localStorage.getItem("key-roulette_omg"));if(o&&typeof o==="object")runs=o}catch(e){}
+const runKey=()=>level<0?"egen":String(level);
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
-  const x=queue[0]?land+":"+queue[0].t:last;
-  if(mode!=="r"&&x&&phase!=="roll"&&spins>0){const v=mode!=="w"?it(x):[..."xyz"].reduce((a,t)=>{const v=it(land+":"+t);return {r:a.r+(v.r||0),f:a.f+(v.f||0)}},{r:0,f:0});$("now").innerHTML=`Hittills: <span class="r"><b>${v.r||0}</b> rätt</span> <span class="f"><b>${v.f||0}</b> fel</span>`}
-  else if(mode==="r"&&spins){const g=Object.values(game),r=g.reduce((a,x)=>a+x[0],0),f=g.reduce((a,x)=>a+x[1],0);$("now").innerHTML=`<span class="r"><b>${r}</b> rätt</span> <span class="f"><b>${f}</b> fel</span>`}
-  else $("now").textContent="";
-  const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:rounds(),n=Math.max(0,done);
-  $("nth").textContent=mode==="r"?`${n} av 11`:`${Math.max(1,spins)} av ${rounds()}`;
+  const g=Object.values(game),sum=i=>g.reduce((a,x)=>a+x[i],0);
+  $("nth").textContent=`Omgång ${(+runs[runKey()]||0)+(counted?0:1)}`;
+  $("now").innerHTML=`<span class="r"><b>${sum(0)}</b> rätt</span> <span class="f"><b>${sum(1)}</b> fel</span>`;
 }
 // Svaga tonarter och sådana du inte sett på länge kommer oftare
 function pick(){
@@ -436,11 +424,11 @@ function pick(){
 }
 function idle(text,cls){
   phase="spin";queue=[];$("ring").classList.add("free");
-  $("spin").hidden=spins<rounds();$("ring").setAttribute("tabindex","0");$("piano").classList.add("off");
+  $("ring").setAttribute("tabindex","0");$("piano").classList.add("off");
   for(const b of $("piano").children)b.disabled=true;
   $("fb").className="p free "+(cls||"");$("fbt").innerHTML=text;
   // Uppmaningen visas när omgången börjar, och efter varje svar tills man är van
-  if(spins<rounds()&&(!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Tryck";$("mid2").textContent="här"}
+  if((!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Tryck";$("mid2").textContent="här"}
   tiles();progress();
 }
 function clear(){
@@ -451,10 +439,9 @@ function clear(){
 const STEPS=22;
 function spin(){
   if(phase!=="spin"||screen!=="play")return;
-  if(spins>=rounds()){summary();return}
   if(spins)$("intro").hidden=true;
   land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
-  $("spin").hidden=true;$("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
+  $("q").textContent="Brickorna lyser upp …";$("fbt").textContent="";
   if(calm()){stop();return}
   const goal=home5(),lits=c=>document.querySelector(`.tile[data-k="${c}"] .lit`),n=mode==="w"?1:0;let i=0,prev=-1;
   const light=c=>{const d=i/STEPS;lits(c).animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:500+700*d,easing:"ease-out"})};
@@ -501,9 +488,9 @@ function answer(p){
   const hit=mode==="w"?queue.findIndex(x=>p===pc(x.k)):0,c=queue.splice(Math.max(0,hit),1)[0],good=hit>=0&&p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)};
   v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;v.h=(v.h+(good?"1":"0")).slice(-5);(game[key]=game[key]||[0,0])[good?0:1]++;
   $("intro").hidden=true;
+  if(!counted){counted=true;runs[runKey()]=(+runs[runKey()]||0)+1;put("key-roulette_omg",runs)}
   v.t=Date.now();S.items[key]=v;put(KEY,S);
   if(level>=0&&!seen.includes(level)){seen.push(level);put("key-roulette_sett",seen)}
-  last=key;
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
   state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
   const end=cadence()&&!queue.length;
@@ -517,12 +504,12 @@ function answer(p){
   // Nivå 6: hela följden spelas när både ii och V är besvarade
   if(end){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
-  won=won||(!was&&allDone());
-  $("mid").textContent="";$("mid2").textContent=mode==="r"?"Klart":"";
+  const up=LEVELS[level+1],done=!won&&!was&&allDone();won=won||done;
+  $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
-  idle(msg,good?"ok":"bad");
+  idle(msg+(done?`<br><b>${level<0?"Allt du valt sitter nu!":`Nivå ${level+1} sitter nu!${up?` Prova nivå ${level+2}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
+  if(mode==="r"){$("mid").textContent="Nytt";$("mid2").textContent="varv?"}
 }
-$("spin").onclick=()=>spin();
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
 $("help").onclick=()=>{support=!support;$("help").setAttribute("aria-pressed",support);tiles()};
 
