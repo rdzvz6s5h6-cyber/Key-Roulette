@@ -50,8 +50,7 @@ header{display:flex;gap:8px;align-items:center}
 .go{min-height:58px;border:0;border-radius:16px;background:var(--lamp);color:var(--dark);font-weight:700;font-size:20px}
 .go:active{transform:translateY(1px)}
 #play{margin-top:8px}
-#fb{min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
-#fb.free{text-align:left}#fb.free span{flex:1}
+#fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #spin{flex:none;min-height:52px;padding:0 24px;font-size:18px;border-radius:14px}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
 #sum{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg);padding:28px 16px;display:flex}
@@ -62,7 +61,7 @@ header{display:flex;gap:8px;align-items:center}
 .pts .z{opacity:.35}
 .pts .r{color:var(--ok);font-weight:700}.pts .f{color:var(--bad);font-weight:700;margin-left:5px}
 #sum p{text-align:center;color:var(--dim);margin:0 0 20px}#sum .go{width:100%}#sum .chip{width:100%;margin-top:10px;min-height:50px;border-radius:14px}
-#fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
+#fb em{font-style:normal;font-weight:700}#fb.ok em{color:var(--ok)}#fb.bad em{color:var(--bad)}
 #deck{margin-top:auto}
 #piano{position:relative;height:clamp(116px,20vh,180px);transition:filter .3s}
 #piano.off{filter:brightness(.55)}
@@ -112,15 +111,16 @@ details p{margin:0 0 12px}
     <summary>Så funkar det</summary>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
     <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Ramen visar tonartens sju ackord: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
-    <p>Svep runt hjulet för att slänga i gång kulan, eller tryck på Snurra. Den landar på en tonart och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. </p>
+    <p>Dra runt hjulet för att slänga i gång kulan, eller tryck på det. Den landar på en tonart och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. </p>
     <p><b>Rada upp:</b> tryck på ackorden i den ordning du vill ha frågorna. Tryck igen för att ta bort ett. Alla ger hela ramen och Varvet går hela cirkeln runt. Ju fler du radar upp, desto färre snurr per omgång: tio, fem eller tre.</p>
-    <p><b>V/x, sekundärdominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och lyser upp det.</p>
+    <p><b>Namnen:</b> I tonic, ii supertonic, iii mediant, IV subdominant, V dominant, vi submediant och vii° leading tone. De säger vilken plats ackordet har i tonarten.</p>
+    <p><b>V/x, secondary dominant:</b> dominanten till ett annat ackord i tonarten. V/ii i C betyder dominanten till ii. ii är Dm, och ett steg medurs från D ligger A. Svaret är alltså A7, som leder till Dm. Spelet väljer ett av ii, iii, IV, V och vi och lyser upp det.</p>
     <p>Rätt och fel räknas för varje ackord i varje tonart, till exempel ii i C. Tjuvkikar du räknas inte ett rätt svar. Missar du får du ta om det, och det kommer oftare. En tonart får ljus kant på hjulet när allt du radat upp sitter i den.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
     <button class="link" id="reset" type="button">Nollställ framsteg</button>
   </details>
 
-  <div id="fb" class="p" role="status"><span id="fbt"></span><button class="go" id="spin" type="button">Snurra</button></div>
+  <div id="fb" class="p" role="status"><span id="fbt"></span><button class="go" id="spin" type="button" hidden>Visa resultat</button></div>
   <div id="deck" class="p">
     <div id="piano" role="group" aria-label="Svara på pianot"></div>
   </div>
@@ -161,7 +161,9 @@ const cellName=c=>[KEYS,MINOR,DIM][Math.floor(c/12)][c%12];
 const SPELL={"6:5":"C♯","7:4":"G♭","7:2":"E♭m","6:3":"A♯m"};
 const chordName=(k,t)=>SEC[t]?(k<7&&k+SEC[t][1]>6?SHARP[k+SEC[t][1]-7]:KEYS[mod(k+SEC[t][1])])+"7":SPELL[k+":"+t]||cellName(cell(k,t));
 const TWIN={"C♯":"D♭","D♯":"E♭","G♯":"A♭","A♯":"B♭","E♯":"F","G♭":"F♯"};
-function answerName(k,t){const n=chordName(k,t),w=TWIN[n.replace(/[m°7]/,"")];return n+(w?` (tangenten ${w})`:"")}
+const NAME={"5":"dominant","4":"subdominant","2":"supertonic","3":"mediant",m:"submediant",d:"leading tone"};
+const full=n=>/7$/.test(n)?n:/m$/.test(n)?n.slice(0,-1)+"-moll":/°$/.test(n)?n.slice(0,-1)+" dim":n+"-dur";
+function answerName(k,t){const n=chordName(k,t),w=TWIN[n.replace(/[m°7]/,"")];return full(n)+(w?` (tangenten ${w})`:"")}
 
 /* sparat. s=styrka 0-3, m=har suttit, t=senast svarat */
 const KEY="key-roulette_v1",PREF="key-roulette_val";
@@ -290,7 +292,7 @@ const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
 function home(){
   cancelAnimationFrame(raf);
   screen="home";phase="spin";state={};queue=[];shown.clear();label7={};ang=0;rad=156.5;
-  $("app").className="home";$("ring").classList.remove("free");
+  $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
   $("mid").textContent=n;$("mid2").textContent=n===1?"tonart":"tonarter";
   $("keylab").textContent=l?`${l} av ${n} valda sitter (ljus kant)`:mode==="r"?"Tryck på hjulet: var får kulan landa?":"Tryck på hjulet för att välja tonarter";
@@ -323,9 +325,9 @@ function toggle(k){
 $("home").onclick=home;
 function start(){
   screen="play";spins=0;won=false;game={};state={};shown.clear();rad=156.5;$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
-  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Svep i gång kulan";
+  $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Dra på hjulet för att få i gång kulan";
   $("intro").hidden=Object.keys(S.items).length>0||!/[45]/.test(mode);
-  idle("Svep runt hjulet eller tryck på Snurra.");
+  idle("");
 }
 $("play").onclick=$("again").onclick=start;
 $("tohome").onclick=()=>{$("sum").hidden=true;home()};
@@ -364,9 +366,12 @@ function pick(){
 }
 function idle(text,cls){
   phase="spin";queue=[];$("ring").classList.add("free");
-  $("spin").hidden=false;$("help").disabled=true;$("piano").classList.add("off");
+  $("spin").hidden=spins<rounds();$("ring").setAttribute("tabindex","0");$("help").disabled=true;$("piano").classList.add("off");
   for(const b of $("piano").children)b.disabled=true;
-  $("fb").className="p free "+(cls||"");$("fbt").textContent=text;$("spin").textContent=spins>=rounds()?"Resultat":"Snurra";place();tiles();progress();
+  $("fb").className="p free "+(cls||"");$("fbt").innerHTML=text;
+  // Uppmaningen visas när omgången börjar, och efter varje svar tills man är van
+  if(spins<rounds()&&(!spins||Object.values(S.items).reduce((a,v)=>a+(v.r||0)+(v.f||0),0)<6)){$("mid").textContent="Dra";$("mid2").textContent="på hjulet"}
+  place();tiles();progress();
 }
 function clear(){
   if(!Object.keys(state).length)return;
@@ -377,7 +382,7 @@ function spin(dir=1,speed=.8){
   if(phase!=="spin"||screen!=="play")return;
   if(spins>=rounds()){summary();return}
   if(spins)$("intro").hidden=true;
-  land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("fb").className="p";progress();
+  land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");$("fb").className="p";progress();
   $("spin").hidden=true;$("q").textContent="Kulan rullar …";$("fbt").textContent="";
   if(calm()){ang=land*30;rad=150;place();stop();return}
   const turns=speed>1.6?3:speed>.7?2:1,a0=((ang%360)+360)%360,ad=dir*(360*turns+(dir*(land*30-a0)+720)%360);
@@ -422,11 +427,13 @@ function answer(p){
   last=key;
   if(SEC[c.t]){label7[c.k]=chordName(land,c.t);if(!queue.some(x=>x.k===c.aim))state[c.aim]=state[c.aim]||"aim"}
   state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
-  const name=c.t==="r"?(c.k===6?"F♯ (eller G♭)":KEYS[c.k]):answerName(land,c.t);
-  const msg=(good?"Rätt, ":"Nej, ")+(c.t==="r"?`det är ${name}.`:`${DEG[c.t]} i ${KEYS[land]} är ${name}.${SEC[c.t]&&!queue.some(x=>x.k===c.aim)?` Leder till ${chordName(land,SEC[c.t][0])}.`:""}`);
+  const N=n=>n+"-dur",goal=SEC[c.t]&&!queue.some(x=>x.k===c.aim),prev=mod(c.k-1);
+  const msg=`<em>${good?"Rätt!":"Inte riktigt."}</em> `+(c.t==="r"
+    ?`Det är ${c.k===6?"F♯-dur (eller G♭)":N(KEYS[c.k])}.${state[prev]?`<br>Den är dominant i ${N(KEYS[prev])}.`:""}`
+    :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>Den kallas ${NAME[c.t]||"secondary dominant"}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}.`);
   if(!good)oops();
   chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.45,good);
-  if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").textContent=msg;ask();progress();return}
+  if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask();progress();return}
   won=won||(!was&&allDone());
   $("mid").textContent="";$("mid2").textContent=mode==="r"?"Klart":"";
   $("q").textContent=mode==="r"?"Varvet är klart":mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
@@ -459,7 +466,7 @@ function release(e){
   const d=drag;drag=null;if(!d.on)return;
   const l=d.log.filter(x=>e.timeStamp-x[0]<120),v=l.length?l.reduce((a,x)=>a+x[1],0)/Math.max(16,e.timeStamp-l[0][0]):0;
   if(Math.abs(v)>.12&&e.type==="pointerup"){spin(Math.sign(v),Math.abs(v));return}
-  $("q").textContent=$("fbt").textContent="Svep lite snabbare.";
+  $("q").textContent=$("fbt").textContent="Dra lite snabbare.";
 }
 addEventListener("pointerup",release);addEventListener("pointercancel",release);
 function tap(e){
