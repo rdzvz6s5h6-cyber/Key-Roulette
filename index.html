@@ -68,7 +68,7 @@ html{overscroll-behavior-y:none}
 #listen{display:grid;gap:8px;margin-top:12px}#listen button{min-height:48px;padding:6px 14px;border-radius:14px;text-align:left;font-weight:600;font-size:15px;line-height:1.3}#listen small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
 #ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:190px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .play{height:100vh;height:var(--vh,100dvh)}
-.home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
+.home #ring{order:1;flex:none;min-height:0;width:clamp(210px,100vh - 470px,100%);width:clamp(210px,var(--vh,100dvh) - 470px,100%);height:auto}.home #play{order:2;position:sticky;bottom:8px;z-index:2;box-shadow:0 0 0 8px var(--bg)}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
 #hub{pointer-events:none}#ring.free #hub{pointer-events:auto;cursor:pointer}.tile.ljud{cursor:pointer}
 .tile.tap{cursor:pointer}
@@ -81,12 +81,11 @@ html{overscroll-behavior-y:none}
 .spark{transform-box:fill-box;transform-origin:center;animation:spark 1.8s ease-in-out infinite}
 @keyframes spark{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1.15);opacity:1}}
 .play #wash{display:none}
-.lab{margin:4px 0 -2px;font-size:15px;font-weight:600;color:var(--dim)}
+.lab{margin:-6px 2px 0;font-size:14px;line-height:1.35;color:var(--dim)}#keylab{margin-top:0}
 .rowx{display:flex;gap:8px}.rowx .chip{flex:1;padding:0 6px}
-.seg button:last-child{grid-column:span 2}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#modebar{display:flex;align-items:center;gap:10px;margin:0 0 2px}#modelab{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg button{position:relative;line-height:1.15;padding:0 3px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ask{display:flex;align-items:center;gap:8px}.ask h2{flex:1}.home .tip{margin:4px 2px 0}.home .ask .chip{min-height:36px;margin:0}
+.seg button{position:relative;line-height:1.15;padding:0 3px;white-space:nowrap;font-size:15px;min-height:50px;border-radius:14px;font-weight:600}
 .seg small{display:block;font-size:13px;font-weight:500;opacity:.75}
 .seg i{position:absolute;top:-5px;right:-3px;border:1px solid var(--status);line-height:18px!important;min-width:20px;height:20px;border-radius:10px;background:var(--dark);color:var(--status);font:700 13px/20px var(--font)}
 .go:disabled{opacity:.45;cursor:default}
@@ -157,9 +156,9 @@ html{overscroll-behavior-y:none}
   <div id="levels" class="m"></div>
   <button class="lvl m" id="own" type="button"><i>+</i><span><b>Egen övning</b><small>Välj tonarter och rada upp ackorden själv.</small><small class="stat" id="ownstat"></small></span></button>
 
-  <header class="h"><button class="chip back" id="back" type="button">Nivåer</button><h2 id="ownh">Egen övning</h2></header>
+  <header class="h"><button class="chip back" id="back" type="button">Tillbaka</button><h2 id="ownh">Egen övning</h2></header>
 
-  <header class="g"><button class="chip back" id="back2" type="button">Nivåer</button><h2 id="progh" style="font-size:18px;margin:0 0 0 4px">Progressioner</h2></header>
+  <header class="g"><button class="chip back" id="back2" type="button">Tillbaka</button><h2 id="progh" style="font-size:18px;margin:0 0 0 4px">Progressioner</h2></header>
   <div id="progs" class="g"></div>
 
   <header class="p">
@@ -174,11 +173,13 @@ html{overscroll-behavior-y:none}
 
   <svg id="ring" viewBox="27 27 306 306" role="group" aria-label="Kvintcirkeln"></svg>
 
-  <div class="lab h" id="keylab">Tryck på cirkeln för att välja tonarter</div>
-  <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
-  <div class="lab h" id="modebar"><span id="modelab" aria-live="polite"></span><button class="chip small" id="wipe" type="button">Rensa</button></div>
+  <div class="h ask" id="modebar"><h2 class="tip">Vilka ackord?</h2><button class="chip small" id="every" type="button">Alla</button><button class="chip small" id="wipe" type="button">Rensa</button></div>
+  <div class="lab h" id="modelab" aria-live="polite"></div>
   <div class="seg h" id="modes" role="group" aria-labelledby="modelab"></div>
-  <button class="go h" id="play" type="button">Spela</button>
+  <h2 class="tip h">Vilka tonarter?</h2>
+  <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
+  <div class="lab h" id="keylab"></div>
+  <button class="go h" id="play" type="button">Börja</button>
   <header class="o"><button class="chip back" id="back3" type="button">Tillbaka</button><h2 style="font-size:18px;margin:0 0 0 4px">Så ligger du till</h2></header>
   <div id="me2" class="o"></div>
   <div id="key" class="o"><span><i class="mark sit"></i>sitter</span><span><i class="mark way"></i>på väg</span><span><i class="mark bad"></i>träna mer</span><span><i class="mark"></i>inte provad</span></div>
@@ -581,11 +582,11 @@ function home(){
   $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
   $("mid").textContent=n;$("mid2").textContent=n===1?"tonart":"tonarter";
-  $("keylab").textContent=l?`${l} av ${n} valda sitter (ljus kant)`:mode==="r"?"Tryck på cirkeln: var får ljuset stanna?":"Tryck på cirkeln för att välja tonarter";
+  $("keylab").textContent=l?`${l} av ${n} valda sitter (ljus kant)`:mode==="r"?"Var får ljuset stanna? Välj här eller tryck på cirkeln.":"Välj här eller tryck på cirkeln.";
   $("sets").innerHTML=SETS.map(([t,f],i)=>`<button class="chip" type="button" data-i="${i}" ${f().length?"":"disabled"} aria-pressed="${same(f(),sel)}">${t}</button>`).join("");
   const btn=(v,t,sub,on,nr)=>`<button type="button" data-v="${v}" aria-pressed="${on}" ${nr?`aria-label="${t} ${sub}, nummer ${nr}"`:""}>${t}${sub?`<small>${sub}</small>`:""}${nr?`<i>${nr}</i>`:""}</button>`;
-  $("modes").innerHTML=PICK.map(([v,sub])=>btn(v,DEG[v],sub,mode.includes(v),mode.indexOf(v)+1)).join("")+btn("alla","Alla","sju",mode.length===6&&!mode.includes("s"),0)+btn("r","Varvet","runt",mode==="r",0);
-  $("modelab").innerHTML=mode?"Öva på":"Tryck i den ordning du vill öva";
+  $("modes").innerHTML=PICK.map(([v,sub])=>btn(v,DEG[v],sub,mode.includes(v),mode.indexOf(v)+1)).join("")+btn("r","Varvet","runt",mode==="r",0);
+  $("modelab").textContent=mode==="r"?"Varvet: V i varje ny tonart, hela cirkeln runt.":mode?"Du får dem i den ordning du trycker.":"Välj minst ett. Du får dem i den ordning du trycker.";$("every").disabled=mode.length===6&&!mode.includes("s")&&mode!=="r";
   $("wipe").disabled=!mode;$("wipe").style.visibility=mode?"":"hidden";$("play").disabled=!mode;
   tiles();
 }
@@ -595,10 +596,10 @@ $("sets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=b.
 $("modes").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
   if(v==="r")mode=mode==="r"?"":"r";
-  else if(v==="alla")mode=EVERY;
   else {if(mode==="r")mode="";mode=mode.includes(v)?mode.replace(v,""):mode+v}
   choose();refocus(`#modes [data-v="${v}"]`);
 };
+$("every").onclick=()=>{mode=EVERY;choose()};
 $("wipe").onclick=()=>{mode="";choose();refocus("#modes button")};
 function toggle(k){
   if(!sel.includes(k))sel=ALL.filter(x=>x===k||sel.includes(x));
