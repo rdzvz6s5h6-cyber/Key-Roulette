@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #app{max-width:600px;min-height:100%;margin:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
-#app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring{display:none!important}
+#app.home .p,#app.home .m,#app.play .h,#app.play .m,#app.menu .p,#app.menu .h,#app.menu #ring,#app.prog>:not(.g),#app:not(.prog) .g{display:none!important}
 .brand{font:700 clamp(28px,8.4vw,38px)/1.2 var(--font);letter-spacing:-.01em;margin:-6px 0 0;text-align:center}
 .name{margin:4px 0 0;text-align:center;font-weight:600;font-size:14px;color:var(--dim)}
 .tip{margin:10px 2px 0;font-size:18px;font-weight:700;line-height:1.3}
@@ -85,6 +85,10 @@ header{display:flex;gap:8px;align-items:center}
 .lvl i{flex:none;width:26px;font:700 20px/1.2 var(--font);text-align:center;color:var(--c,var(--dim))}
 .lvl span{flex:1}.lvl b{display:block;font-size:17px;line-height:1.25}.lvl small{display:block;font-size:14px;line-height:1.35;color:var(--dim)}
 .lvl em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.lvl em.some{color:var(--status)}
+#progs{display:grid;gap:8px}#progs .st{color:var(--ink);font-weight:600;font-size:15px}
+#bars{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px}#bars div{min-width:0;padding:4px 0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--dim);font-size:13px;font-weight:600;border:1.5px solid transparent;white-space:nowrap}#bars div{position:relative}#bars div::before{content:"";position:absolute;left:-4px;top:15%;height:70%;width:1px;background:var(--edge)}
+#bars b{font-size:16px;color:var(--ink);min-height:1.2em}#bars .q{border-color:var(--ink)}#bars .ok b{color:var(--ok)}#bars .bad b{color:var(--bad)}#bars .land b{color:var(--key)}#bars .now{background:var(--track)}
+#bars.long div{flex-direction:row;gap:6px;padding:2px 0}#bars.long b{font-size:15px}.play.bar #ring{min-height:172px}
 #fb{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;text-wrap:balance;font-size:17px;line-height:1.4}
 #score{display:flex;justify-content:space-between;align-items:baseline;min-height:28px;font-weight:600;color:var(--dim)}#score b{font-size:19px;font-variant-numeric:tabular-nums}#score .r{color:var(--ok)}#score .f{color:var(--bad)}
 .pts table{width:100%;table-layout:fixed;border-spacing:3px;margin:0 -3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -108,15 +112,15 @@ summary{min-height:48px;padding:0 14px;border-radius:14px;color:var(--ink);displ
 details p{margin:0 0 12px}
 @media(min-width:700px) and (min-height:900px){#app{max-width:720px}#ring{max-height:700px}#piano{height:250px}}
 @media(orientation:landscape) and (max-height:520px){
-#app:not(.menu){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
-#app:not(.menu)>:not(#ring){grid-column:2}
+#app:not(.menu,.prog){max-width:960px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:6px}
+#app:not(.menu,.prog)>:not(#ring){grid-column:2}
 #ring,.home #ring{grid-column:1;grid-row:1/6;width:min(46vw,var(--vh,100dvh) - 16px);height:auto;min-height:0;align-self:center;margin:0}
 .home{align-content:start}.home #ring{align-self:start;grid-row:1/12}
 #app.play{min-height:0;grid-template-rows:auto auto auto minmax(0,1fr) auto}
-.play header{grid-row:1}#score{grid-row:2}#rad{grid-row:3;margin:0}#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
+.play header{grid-row:1}#score{grid-row:2}#rad{grid-row:3;margin:0}#bars{grid-row:4}.play.bar #ring{grid-row:1/7}#app.play.bar{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}.play.bar #fb{grid-row:5}.play.bar #deck{grid-row:6}#bars div{flex-direction:row;gap:5px;padding:2px 0;font-size:12px}#bars b{font-size:14px}#bars.long{grid-template-columns:repeat(6,1fr)}#fb{grid-row:4;min-height:0;font-size:15px;line-height:1.35}#deck{grid-row:5;margin:0}
 #piano{height:clamp(96px,var(--vh,100dvh)*.36,170px)}
 }
-@media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}}
+@media(orientation:landscape) and (max-height:310px){#app.play{row-gap:2px;padding:6px 14px}.play .chip{min-height:36px}#score{min-height:22px}#score b{font-size:16px}#fb{font-size:13px;line-height:1.25}#piano{height:max(84px,var(--vh,100dvh)*.33)}#bars{gap:2px 4px}.play.bar #fb{font-size:12px;line-height:1.15}#bars div,#bars.long div{padding:0;border-width:1px;font-size:11px;line-height:1.1}#bars b,#bars.long b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -132,6 +136,9 @@ details p{margin:0 0 12px}
 
   <header class="h"><button class="chip back" id="back" type="button">Nivåer</button><h2 id="ownh">Egen övning</h2></header>
 
+  <header class="g"><button class="chip back" id="back2" type="button">Nivåer</button><h2 id="progh" style="font-size:18px;margin:0 0 0 4px">Progressioner</h2></header>
+  <div id="progs" class="g"></div>
+
   <header class="p">
     <button class="chip back" id="home" type="button">Meny</button>
     <button class="chip" id="help" type="button" aria-pressed="false">Stöd</button>
@@ -139,6 +146,7 @@ details p{margin:0 0 12px}
   </header>
   <div id="score" class="p"><span id="nth"></span><button class="chip small" id="info" type="button">Förklaring</button><span id="now"></span></div>
   <div id="rad" class="p" role="img"></div>
+  <div id="bars" class="p" role="img" hidden></div>
   <!-- Frågan syns i cirkelns mitt. Här står den i ord för skärmläsare. -->
   <h2 id="q" class="p" aria-live="polite"></h2>
 
@@ -222,9 +230,24 @@ const LEVELS=[
   ["m","Mollsläktingen","Hitta vi, mollackordet med samma skala som durtonarten.",["vi, mollackordet med samma skala som durtonarten.", "Det ligger rakt innanför på cirkeln. Under C ligger Am.", "Du kan byta C mot Am för en mörkare klang och fortsätta improvisera med samma toner."]],
   [ackord,"Hela familjen","Hitta alla ackord som hör till en tonart.",["Ett av de sex ackord som hör ihop med grundackordet.", "IV och V ligger på var sin sida. I mollringen innanför ligger ii, vi och iii. Innerst ligger vii°.", "De flesta enkla låtar håller sig mest i familjen. Kan du den blir det lättare att hitta ackorden på gehör."]],
   ["w","Var hör ackordet hemma?","Få ett mollackord och hitta dess tre durtonarter.",["Tonarten där ett mollackord hör hemma. Först där det är ii, sedan där det är iii och sist där det är vi.", "Dm är ii i C, ett steg medurs från Dm. Det är iii i B♭, ett steg moturs, och vi i F, rakt utanför.", "Ackordet blir en dörr mellan tonarter. Via Am kan du gå från C till F eller G."]],
-  ["25","ii–V–I","Spela jazzens vanligaste ackordföljd i alla tonarter.",["ii och V, ackorden som leder hem till I.", "I C är ii Dm, i mollringen ett steg moturs. V är G, ett steg medurs.", "Det är jazzens vanligaste ackordföljd. Kan du den i alla tonarter känner du igen den i låt efter låt."]],
+  ["4523m","Progressioner","De vanligaste ackordföljderna, i alla tonarter."],
   ["s","Secondary dominant","Hitta dominanten till ett annat ackord i tonarten.",["Dominanten till ett annat ackord än grundackordet. V/ii betyder V till ii.", "Hitta först målet, gå sedan ett steg medurs. V/ii i C: ii är Dm, och ett steg medurs från D ligger A. Svaret är A7.", "A7 drar mot Dm. Spela den precis före målet, så känns nästa ackord väntat och musiken får rörelse."]],
 ];
+// Ordningen på framsidan. Platsen i LEVELS är fast, eftersom sparade framsteg hör till den.
+const ORDER=[0,5,1,2,3,4,6],nr=l=>ORDER.indexOf(l)+1,after=l=>LEVELS[ORDER[nr(l)]];
+// Progressionerna: namn, takterna (1 = I), låt som använder den, varför. Första fältet är nyckeln för sparat.
+const PROG=[
+  ["5a","Den enkla kadensen","1451","","Den börjar och slutar hemma. Med bara tre ackord kan du kompa många visor och rocklåtar."],
+  ["5b","12-takters blues","111144115415","Johnny B. Goode, Chuck Berry","Samma tre ackord, fördelade på tolv takter. Kan du mönstret kan du haka på blueslåtar i vilken tonart som helst."],
+  ["5","ii–V–I","251","Autumn Leaves, början","Det är jazzens vanligaste ackordföljd. Kan du den i alla tonarter känner du igen den i låt efter låt."],
+  ["5c","Pop-klassikern","15m4","Let It Be, The Beatles","En av popmusikens vanligaste ackordföljder. Med de fyra ackorden kan du kompa mängder av låtar."],
+  ["5d","50-talet","1m45","Stand By Me, Ben E. King","Grunden i 50-talets doo-wop. Du hör den i många ballader från den tiden."],
+  ["5e","Pop från moll","m415","Africa, Toto, refrängen","Samma fyra ackord som i Pop-klassikern, men med start i moll. Därför låter den mer vemodig."],
+  ["5f","Kvintkedjan","3m251","","Varje ackord ligger ett steg moturs från det förra: iii, vi, ii, V, I. Så rör sig många jazzlåtar."],
+];
+let prog=0;
+const bars=()=>[...PROG[prog][2]],step=t=>t==="1"?"I":DEG[t],steps=q=>[...q].map(step).join("–");
+const asks=q=>[...new Set(q)].filter(t=>t!=="1").join("");   // varje ackord frågas en gång, i den ordning det kommer
 const SHARP=["C♯","G♯","D♯","A♯","E♯"];
 const cell=(k,t)=>SEC[t]?mod(k+SEC[t][1]):({"5":mod(k+1),"4":mod(k-1),m:12+k,"2":12+mod(k-1),"3":12+mod(k+1),d:24+k})[t];
 const cellPc=c=>(pc(c%12)+[0,9,11][Math.floor(c/12)])%12;
@@ -332,9 +355,34 @@ function tiles(){
   }
   if(help&&b!=null)h+=frame(b);
   $("tiles").innerHTML=h;
-  if(landed){const c=base(),t=tint(c%12,Math.floor(c/12),true);$("piano").style.setProperty("--key",t);$("mid2").setAttribute("fill",t)}else $("mid2").setAttribute("fill","#b3bccf");
+  drawBars(landed);
+  if(landed){const c=base(),t=tint(c%12,Math.floor(c/12),true);$("piano").style.setProperty("--key",t);$("bars").style.setProperty("--key",t);$("mid2").setAttribute("fill",t)}else $("mid2").setAttribute("fill","#b3bccf");
   // Den lysande brickan ska ligga över ramen
   const l=$("tiles").querySelector(".on");if(l)$("tiles").append(l);
+}
+
+/* raden med takter i Progressioner */
+function drawBars(landed){
+  const on=screen==="play"&&cadence(),q=bars();
+  $("bars").hidden=!on;$("app").classList.toggle("bar",on);if(!on)return;
+  $("bars").className="p"+(q.length>5?" long":"");$("bars").style.setProperty("--n",q.length>5?4:q.length);
+  let ask=phase==="ask"&&queue[0]?q.indexOf(queue[0].t):-1;
+  const name=t=>!landed?"":t==="1"?KEYS[land]:state[cell(land,t)]?chordName(land,t):"";
+  $("bars").innerHTML=q.map((t,i)=>`<div class="${i===ask?"q":!landed?"":t==="1"?"land":state[cell(land,t)]||""}">${step(t)}<b>${i===ask?"?":name(t)}</b></div>`).join("");
+  $("bars").setAttribute("aria-label",q.map(t=>`${step(t)} ${name(t)}`).join(", "));
+}
+let beats=[];
+const quiet=()=>{hush();beats.forEach(clearTimeout);beats=[];for(const e of $("bars").children)e.classList.remove("now")};
+const three=t=>/[23m]/.test(t)?[0,3,7]:[0,4,7];
+// Hela följden spelas, och takten som hörs lyser i raden
+function playBars(at){
+  if(!sound||!ctx)return;
+  const q=bars(),d=q.length>5?.65:.95;
+  q.forEach((t,i)=>{
+    chord(t==="1"?pc(land):cellPc(cell(land,t)),three(t),at+i*d,i===q.length-1);
+    beats.push(setTimeout(()=>{[...$("bars").children].forEach((e,j)=>e.classList.toggle("now",j===i))},(at+i*d)*1000));
+  });
+  beats.push(setTimeout(()=>{for(const e of $("bars").children)e.classList.remove("now")},(at+q.length*d+.4)*1000));
 }
 
 /* pianot */
@@ -420,18 +468,27 @@ let level=-1,info={};   // per nivå: 1 = rutan är läst, 2 = första frågan �
 try{const o=JSON.parse(localStorage.getItem("key-roulette_info"));if(o&&typeof o==="object")info=o}catch(e){}
 const count=([m])=>{const l=ALL.flatMap(k=>expand(m).map(t=>k+":"+t));return [l.filter(sits).length,l.length]};
 function menu(){
-  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;daily=null;
+  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;daily=null;quiet();
   screen="menu";phase="spin";state={};queue=[];label7={};$("app").className="menu";
-  $("levels").innerHTML=LEVELS.map((l,i)=>{const [a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
+  $("levels").innerHTML=ORDER.map((i,n)=>{const l=LEVELS[i],[a,b]=count(l);return `<button class="lvl${a===b?" done":""}" type="button" data-l="${i}" style="--c:${tint(n*.9+9.5,0,true)}"><i>${n+1}</i><span><b>${l[1]}</b><small>${l[2]}</small></span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
   showMe();showDay();points();scrollTo(0,0);
 }
-$("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;mode=LEVELS[level][0];sel=ALL;start()}};
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b){daily=null;level=+b.dataset.l;if(level===5){progs();return}mode=LEVELS[level][0];sel=ALL;start()}};
+// Välj en progression
+function progs(){
+  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;quiet();
+  screen="prog";phase="spin";state={};queue=[];label7={};$("app").className="prog";
+  $("progs").innerHTML=PROG.map(([,name,q,song],i)=>{const [a,b]=count([asks(q)]);return `<button class="lvl${a===b?" done":""}" type="button" data-g="${i}" style="--c:${tint(i*.9+9.5,0,true)}"><i>${i+1}</i><span><b>${name}</b>${name===steps(q)?"":`<small class="st">${q.length>5?"I, IV och V på tolv takter":steps(q)}</small>`}${song?`<small>${song}</small>`:""}</span><em class="${a?"some":""}" aria-label="${a} av ${b} sitter">${a===b?"✓ ":""}${a}/${b}</em></button>`}).join("");
+  scrollTo(0,0);
+}
+$("progs").onclick=e=>{const b=e.target.closest("button");if(b){level=5;prog=+b.dataset.g;mode=asks(PROG[prog][2]);sel=ALL;start()}};
+$("back2").onclick=()=>menu();
 let mine=[mode,sel];
 $("own").onclick=()=>{daily=null;level=-1;[mode,sel]=mine;home();scrollTo(0,0)};
 $("back").onclick=menu;
-const leave=()=>level<0&&!daily?home():menu();
+const leave=()=>level<0&&!daily?home():level===5?progs():menu();
 function home(){
-  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;
+  clearTimeout(timer);clearTimeout(party);clearTimeout(party0);box=null;quiet();
   screen="home";phase="spin";state={};queue=[];shown.clear();label7={};
   $("app").className="home";$("ring").classList.remove("free");$("ring").removeAttribute("tabindex");
   const n=sel.length,l=sel.filter(learned).length;
@@ -535,15 +592,15 @@ const own=()=>[mode==="r"?"Nästa ton i cirkeln, tills hela varvet är fullt.":"
   "Här kan du öva extra på det som inte sitter än, i de tonarter du väljer."];
 function sheet(){
   unclean=true;
-  const [,name,,t]=LEVELS[level]||[,daily?"Dagens övning":"Egen övning",,daily?DAYTEXT:own()];
+  const g=level===5&&PROG[prog],[,name,,t]=g?[,g[1],,[`${steps(g[2]).length>30?"I, IV och V på tolv takter":steps(g[2])}. Ljuset stannar på I, och du fyller i resten i ordning.`,`${[...mode].map(t=>`${DEG[t]} ligger ${WHERE[t]}.`).join(" ")}`,g[4]]]:LEVELS[level]||[,daily?"Dagens övning":"Egen övning",,daily?DAYTEXT:own()];
   $("sheeth").textContent=name;["what","how2","why"].forEach((id,i)=>{$(id).textContent=t[i]});
   $("names").hidden=level!==0;
-  $("listen").innerHTML=level===6?CADENCE.map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a==="Utan"?"Utan secondary dominant":"Med secondary dominant"}</small></button>`).join(""):"";
+  $("listen").innerHTML=level===6?CADENCE.map(([a,b],i)=>`<button type="button" data-c="${i}">▶ ${b}<small>${a==="Utan"?"Utan secondary dominant":"Med secondary dominant"}</small></button>`).join(""):g?`<button type="button" data-c="0">▶ Lyssna<small>Så låter den i C-dur</small></button>`:"";
   $("begin").textContent=info[runKey()]?"Tillbaka":"Börja";
   $("sheet").hidden=false;$("sheet").scrollTop=0;$("begin").focus({preventScroll:true});
 }
 function closeSheet(){
-  hush();$("sheet").hidden=true;
+  quiet();$("sheet").hidden=true;
   if(!info[runKey()]){info[runKey()]=1;put("key-roulette_info",info)}
   if(phase==="spin"&&!spins)spin();else $("ring").focus({preventScroll:true});
 }
@@ -552,7 +609,8 @@ $("sheet").onclick=e=>{
   const b=e.target.closest("[data-c]");if(!b){if(!e.target.closest("#listen"))closeSheet();return}
   // Exemplet spelas även om ljudet är av, eftersom man själv bad om det
   hush();const on=sound;sound=true;wake();
-  if(ctx)CADENCE[b.dataset.c][2].forEach(([p,q],i)=>chord(p,q===7?[0,4,7,10]:q?[0,3,7]:[0,4,7],i*1.05));
+  const l=level===5?bars().map(t=>[t==="1"?0:cellPc(cell(0,t)),+/[23m]/.test(t)]):CADENCE[b.dataset.c][2];
+  if(ctx)l.forEach(([p,q],i)=>chord(p,q===7?[0,4,7,10]:q?[0,3,7]:[0,4,7],i*(l.length>5?.65:1.05)));
   sound=on;
 };
 $("sheet").addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
@@ -570,7 +628,7 @@ $("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck i
 
 /* spelet */
 let was=false,land=-1,queue=[],spins=0,won=false,asked=[],game={}; // game: "tonart:ackord" -> [rätt, fel] i omgången
-const cadence=()=>mode==="25"&&level===5;    // bara ii–V–I har två frågor på samma tonart
+const cadence=()=>level===5&&!daily;    // bara Progressioner har flera ackord på samma tonart
 /* rätt i rad och figuren */
 let run5={now:0,best:0,top:0}; // rätt i rad nu, rekord, flest ackord som suttit samtidigt
 try{const o=JSON.parse(localStorage.getItem("key-roulette_rad"));if(o)for(const k in run5)run5[k]=Math.max(0,+o[k]||0)}catch(e){}
@@ -622,10 +680,10 @@ function celebrate(what){
   if(what==="fem")return;
   confetti();clearTimeout(party);
   box=()=>{
-    const n=rank(),l=LEVELS[level],[a,b]=l?count(l):[0,0],up=LEVELS[level+1];
+    const n=rank(),g=level===5,l=g?[mode]:LEVELS[level],[a,b]=l?count(l):[0,0],up=level<0||g?0:after(level),where=g?PROG[prog][1]:`Nivå ${nr(level)}`;
     $("cheerme").innerHTML=cat(n);$("cheerh").textContent=what==="titel"?`Nu är du ${RANKS[n][1]}!`:`${run5.now} rätt i rad!`;
     $("cheert").innerHTML=(run5.now>1?`<p>${what==="titel"?`${run5.now} rätt i rad. `:""}Rekord: ${run5.best} i rad.</p>`:"")
-      +(l?`<p>${a===b?`Nivå ${level+1} sitter helt. ${up?`Nästa steg: nivå ${level+2}, ${up[1]}.`:"Det var sista nivån."}`:`Nivå ${level+1}: ${a} av ${b} sitter. Nästa steg: ${nextUp(l)}.`}</p>`:"")+`<div class="track">${track()}</div>`;
+      +(l?`<p>${a===b?`${where} sitter helt. ${up?`Nästa steg: nivå ${nr(level)+1}, ${up[1]}.`:g?"Prova en progression till.":"Det var sista nivån."}`:`${where}: ${a} av ${b} sitter. Nästa steg: ${nextUp(l)}.`}</p>`:"")+`<div class="track">${track()}</div>`;
     $("more").hidden=true;$("onward").textContent="Fortsätt";day0=false;
     $("cheer").hidden=false;$("onward").focus({preventScroll:true});
   };
@@ -651,7 +709,7 @@ function confetti(){
 let daily=null;   // dagens övning, när den pågår
 let runs={},counted=false;
 try{const o=JSON.parse(localStorage.getItem("key-roulette_omg"));if(o&&typeof o==="object")runs=o}catch(e){}
-const runKey=()=>daily?"dag":level<0?"egen":String(level);
+const runKey=()=>daily?"dag":level<0?"egen":level===5?PROG[prog][0]:String(level);
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
   const g=Object.values(game),sum=i=>daily?[daily.yes,daily.no][i]:g.reduce((a,x)=>a+x[i],0);
@@ -682,6 +740,7 @@ function clear(){
 const STEPS=22;
 function spin(){
   if(phase!=="spin"||screen!=="play")return;
+  quiet();
   if(box){showBox();return}
   if(daily&&daily.n>=daily.plan.length){dayBox();return}
   if(daily)[,mode]=daily.plan[daily.n];
@@ -714,7 +773,7 @@ function stop(){
   asked=queue.map(c=>c.t);
   $("piano").classList.remove("off");
   // Bara den första frågan av en ny sort får en ledtråd
-  const c0=queue[0],known=level>=0?info[level]===2:Object.keys(S.items).some(k=>k.endsWith(c0.t));
+  const c0=queue[0],known=level>=0?info[runKey()]===2:Object.keys(S.items).some(k=>k.endsWith(c0.t));
   $("fb").className="p";$("fbt").textContent=known?"":guide(c0);
   mode==="w"?chord(cellPc(home5()),[0,3,7]):chord(pc(land));landing=true;ask(!known);landing=false;progress();
 }
@@ -748,18 +807,17 @@ function answer(p){
   const msg=`<em>${good?run5.now>1?`Rätt, ${run5.now} i rad!`:"Rätt!":"Inte riktigt."}</em> `+(c.t==="r"
     ?`V i ${N(KEYS[prev])} är ${c.k===7?"C♯-dur, samma ton som D♭":N(KEYS[c.k])}.<br>Den kallas dominant${good?"":" och ligger ett steg medurs"}.`
     :mode==="w"?`${MINOR[land]}${chordName(c.k,ROLE[c.t][0])===MINOR[land]?"":` (${chordName(c.k,ROLE[c.t][0])})`} är ${DEG[ROLE[c.t][0]]} i ${N(KEYS[c.k])}.<br>${good?`Där kallas den ${NAME[ROLE[c.t][0]]}`:`Tonarten ligger ${TOKEY[c.t]}`}.`
-    :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>${end?`ii–V–I: ${chordName(land,"2")} – ${chordName(land,"5")} – ${KEYS[land]}`:`Den kallas ${NAME[c.t]||"secondary dominant"}${!good&&WHERE[c.t]?` och ligger ${WHERE[c.t]}`:""}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}`}.`);
+    :`${DEG[c.t]} i ${N(KEYS[land])} är ${answerName(land,c.t)}.<br>${`Den kallas ${NAME[c.t]||"secondary dominant"}${!good&&WHERE[c.t]?` och ligger ${WHERE[c.t]}`:""}${goal?` och leder till\u00a0${full(chordName(land,SEC[c.t][0]))}`:""}`}.`);
   celebrate(party);
   if(!good)tone(p);     // först tonen du tryckte på, sedan rätt ackord
   chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:SEC[c.t]?[0,4,7,10]:undefined,good?0:.55,good);
-  // Nivå 6: hela följden spelas när både ii och V är besvarade
-  if(end){chord(cellPc(cell(land,"2")),[0,3,7],1.5);chord(pc(cell(land,"5")),[0,4,7,10],2.3);chord(pc(land),[0,4,7],3.1,true)}
+  if(end)playBars(1.5);   // hela följden, när alla ackord är ifyllda
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").innerHTML=msg;ask(!good);progress();return}
-  const up=LEVELS[level+1],done=!daily&&!won&&!was&&allDone();won=won||done;
+  const up=level>=0&&level!==5&&after(level),done=!daily&&!won&&!was&&allDone();won=won||done;
   $("mid").textContent="";$("mid2").textContent="";
   $("q").textContent=mode==="r"?"Varvet är klart":mode==="w"?`${MINOR[land]} hör hemma i ${[-1,0,1].map(i=>N(KEYS[mod(land+i)])).join(", ")}`:mode.length>2?`${KEYS[land]}: ${asked.map(t=>chordName(land,t)).join(" – ")}`:`${KEYS[land]}: `+asked.map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
   if(daily)dayStep(party);
-  idle(msg+(done?`<br><b>${level<0?"Allt du valt sitter nu!":`Nivå ${level+1} sitter nu!${up?` Prova nivå ${level+2}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
+  idle(msg+(done?`<br><b>${level<0?"Allt du valt sitter nu!":level===5?`${PROG[prog][1]} sitter nu!`:`Nivå ${nr(level)} sitter nu!${up?` Prova nivå ${nr(level)+1}, ${up[1]}.`:""}`}</b>`:""),good?"ok":"bad");
   if(daily&&daily.n>=daily.plan.length){box=dayBox;clearTimeout(party0);party0=setTimeout(()=>{if(box===dayBox)showBox()},1900)}
 }
 $("piano").onclick=e=>{const b=e.target.closest("button");if(b)answer(+b.dataset.p)};
