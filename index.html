@@ -33,7 +33,7 @@ header{display:flex;gap:8px;align-items:center}
 #q{font-size:22px;line-height:1.2;margin:4px 0 0;text-align:center;text-wrap:balance;min-height:27px}
 #ring{display:block;margin:0 auto;width:100%;height:0;flex:1 1 230px;min-height:230px;max-height:560px;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .play{height:100vh;height:100dvh}
-.home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 372px,100%);width:clamp(220px,100dvh - 372px,100%);height:auto}
+.home #ring{flex:none;min-height:0;width:clamp(220px,100vh - 426px,100%);width:clamp(220px,100dvh - 426px,100%);height:auto}
 #ring text{font-weight:700;text-anchor:middle;pointer-events:none;font-family:inherit}
 #ring.free{touch-action:none;cursor:grab}
 .tile.tap{cursor:pointer}
@@ -43,8 +43,8 @@ header{display:flex;gap:8px;align-items:center}
 @keyframes glow{to{stroke:#fff}}
 .lab{margin:4px 0 -2px;font-size:15px;font-weight:600;color:var(--dim)}
 .rowx{display:flex;gap:8px}.rowx .chip{flex:1;padding:0 6px}
-.seg{display:flex;gap:6px}
-.seg button{flex:1 1 auto;padding:0 6px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 20%;padding:0 3px;white-space:nowrap;font-size:15px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:600}
 .go{min-height:58px;border:0;border-radius:16px;background:linear-gradient(#ffe0a0,#e3b558);color:#1d1408;font-weight:800;font-size:20px;box-shadow:0 8px 24px #0008,inset 0 1px #fff8}
 .go:active{transform:translateY(1px)}
 #play{margin-top:8px}
@@ -89,7 +89,7 @@ details p{margin:0 0 12px}
   <div id="score" class="p"><span id="nth"></span><span id="now"></span></div>
   <h2 id="q" class="p" aria-live="polite"></h2>
 
-  <svg id="ring" viewBox="2 2 356 356" role="group" aria-label="Kvintcirkeln som roulettehjul"></svg>
+  <svg id="ring" viewBox="1 1 358 358" role="group" aria-label="Kvintcirkeln som roulettehjul"></svg>
 
   <div class="lab h" id="keylab">Tryck på hjulet för att välja tonarter</div>
   <div class="rowx h" id="sets" role="group" aria-labelledby="keylab"></div>
@@ -103,7 +103,8 @@ details p{margin:0 0 12px}
   <details class="h" id="how">
     <summary>Så funkar det</summary>
     <p><b>V ligger ett steg medurs. IV ligger ett steg moturs.</b> Från C är V alltså G och IV är F.</p>
-    <p>Svep på hjulet eller tryck på Snurra. Kulan landar på en tonart och du svarar på pianot. En omgång är tio snurr. I Varvet är den ett varv, alltså elva brickor.</p>
+    <p><b>Tre ringar:</b> dur ytterst, sedan moll och dim innerst. Rakt innanför C ligger Am (vi) och B° (vii°). Guldramen visar tonartens sju ackord: I, IV och V i dur, ii, iii och vi i moll och vii° i dim.</p>
+    <p>Svep på hjulet eller tryck på Snurra. Kulan landar på en tonart och du svarar på pianot. För moll och dim trycker du på grundtonen, till exempel A för Am. En omgång är tio snurr, i Alla sju tre snurr och i Varvet ett helt varv.</p>
     <p>Rätt och fel räknas på tonarten du fick frågan om. En tonart får guldkant när du har svarat rätt två gånger i rad utan att tjuvkika. Missar du kommer den oftare.</p>
     <p>Tonerna heter som på ackordblad: B är svenskt H, B♭ är svenskt B. Framstegen sparas på den här enheten.</p>
     <button class="link" id="reset" type="button">Nollställ framsteg</button>
@@ -132,21 +133,28 @@ const KEYS=["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"];
 const PCN=["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 const ALL=KEYS.map((_,k)=>k),EASY=[10,11,0,1,2,3,4];
 const pc=k=>k*7%12, mod=k=>(k+12)%12;
-const MODES=[["45","IV och V"],["5","Bara V"],["4","Bara IV"],["r","Varvet"]];
+const MODES=[["45","IV och V"],["5","Bara V"],["4","Bara IV"],["r","Varvet"],["m","Moll"],["d","Dim"],["d32m45","Alla sju"]];
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-// Rätt stavning där tonen har två namn
-function answerName(k,t){
-  if(k===6&&t==="5")return "C♯ (samma tangent som D♭)";
-  if(k===7&&t==="4")return "G♭ (samma tangent som F♯)";
-  return KEYS[mod(k+(t==="5"?1:-1))];
-}
+/* Hjulet har tre ringar: dur 0-11, moll 12-23, dim 24-35. Innanför varje durtonart ligger
+   parallellmollen (vi) och dimackordet (vii°). Grannfälten ger resten av tonartens sju ackord. */
+const MINOR=["Am","Em","Bm","F♯m","C♯m","G♯m","D♯m","B♭m","Fm","Cm","Gm","Dm"];
+const DIM=["B°","F♯°","C♯°","G♯°","D♯°","A♯°","E♯°","C°","G°","D°","A°","E°"];
+const DEG={"5":"V","4":"IV",m:"vi","2":"ii","3":"iii",d:"vii°"};
+const cell=(k,t)=>({"5":mod(k+1),"4":mod(k-1),m:12+k,"2":12+mod(k-1),"3":12+mod(k+1),d:24+k})[t];
+const cellPc=c=>(pc(c%12)+[0,9,11][Math.floor(c/12)])%12;
+const cellName=c=>[KEYS,MINOR,DIM][Math.floor(c/12)][c%12];
+// Rätt stavning i tonarten där tonen har två namn
+const SPELL={"6:5":"C♯","7:4":"G♭","7:2":"E♭m","6:3":"A♯m"};
+const chordName=(k,t)=>SPELL[k+":"+t]||cellName(cell(k,t));
+const TWIN={"C♯":"D♭","D♯":"E♭","G♯":"A♭","A♯":"B♭","E♯":"F","G♭":"F♯"};
+function answerName(k,t){const n=chordName(k,t),w=TWIN[n.replace(/[m°]/,"")];return n+(w?` (tangenten ${w})`:"")}
 
 /* sparat. s=styrka 0-3, m=har suttit, t=senast svarat */
 const KEY="key-roulette_v1",PREF="key-roulette_val";
 let S={items:{}},mode="45",sel=[...EASY];
 try{
   for(const [k,v] of Object.entries((JSON.parse(localStorage.getItem(KEY))||{}).items||{}))
-    if(/^\d+:[45r]$/.test(k)&&v)S.items[k]={s:Math.max(0,Math.min(3,+v.s||0)),m:!!v.m,t:+v.t||0,r:+v.r||0,f:+v.f||0};
+    if(/^\d+:[45rm23d]$/.test(k)&&v)S.items[k]={s:Math.max(0,Math.min(3,+v.s||0)),m:!!v.m,t:+v.t||0,r:+v.r||0,f:+v.f||0};
 }catch(e){}
 try{
   const p=JSON.parse(localStorage.getItem(PREF));
@@ -155,7 +163,7 @@ try{
 }catch(e){}
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const it=k=>S.items[k]||{s:0,m:false,t:0,r:0,f:0};
-const total=k=>["4","5","r"].reduce((a,t)=>{const v=it(k+":"+t);return [a[0]+(v.r||0),a[1]+(v.f||0)]},[0,0]);
+const total=k=>["4","5","r","m","2","3","d"].reduce((a,t)=>{const v=it(k+":"+t);return [a[0]+(v.r||0),a[1]+(v.f||0)]},[0,0]);
 const rows=l=>l.map(([k,[r,f]])=>{const n=r+f||1;return `<div><b>${KEYS[k]}</b><i style="--r:${100*r/n}%;--f:${100*f/n}%"></i><span class="${r?"r":""}">${r} rätt</span><span class="${f?"f":""}">${f} fel</span></div>`}).join("");
 const itemsFor=k=>[...mode].reverse().map(t=>k+":"+t);
 const learned=k=>itemsFor(k).every(x=>it(x).m);
@@ -167,36 +175,55 @@ const at=(deg,r)=>{const a=deg*Math.PI/180;return [180+r*Math.sin(a),180-r*Math.
 const arc=(k,r1,r2,g)=>{const a=k*30-15+g,b=k*30+15-g;return `M${at(a,r2)}A${r2} ${r2} 0 0 1 ${at(b,r2)}L${at(b,r1)}A${r1} ${r1} 0 0 0 ${at(a,r1)}Z`};
 const grad=(id,a,b,x="0",y="1")=>`<linearGradient id="${id}" x2="${x}" y2="${y}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 $("ring").innerHTML=`<defs>${grad("wood","#8c4a2c","#30140c",".7")}${grad("gold","#fff0c2","#a8742a",".8")}
-<radialGradient id="red" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="146"><stop offset=".5" stop-color="#6e1420"/><stop offset="1" stop-color="#c2303e"/></radialGradient>
-<radialGradient id="blk" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="146"><stop offset=".5" stop-color="#0c0d15"/><stop offset="1" stop-color="#2b2e3f"/></radialGradient>
+<radialGradient id="red" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="150"><stop offset=".3" stop-color="#5a101a"/><stop offset="1" stop-color="#c2303e"/></radialGradient>
+<radialGradient id="blk" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="150"><stop offset=".3" stop-color="#0c0d15"/><stop offset="1" stop-color="#2b2e3f"/></radialGradient>
 <radialGradient id="hub" cx=".38" cy=".28" r=".8"><stop stop-color="#4a2230"/><stop offset="1" stop-color="#150b14"/></radialGradient>
 <radialGradient id="ball" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset="1" stop-color="#a5a9ba"/></radialGradient>
 <linearGradient id="shine" x2=".5" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <ellipse cx="180" cy="190" rx="172" ry="168" fill="#000" opacity=".35"/>
-<circle cx="180" cy="180" r="174" fill="url(#wood)" stroke="url(#gold)" stroke-width="2.5"/>
-<circle cx="180" cy="180" r="157" fill="#170a0a" stroke="url(#gold)" stroke-width="2.5"/>
-<g fill="url(#gold)">${ALL.map(k=>{const [x,y]=at(k*30+15,166);return `<path d="M${x} ${y-5}l3.6 5-3.6 5-3.6-5z" transform="rotate(${k*30+15} ${x} ${y})"/>`}).join("")}</g>
+<circle cx="180" cy="180" r="176" fill="url(#wood)" stroke="url(#gold)" stroke-width="2.5"/>
+<circle cx="180" cy="180" r="164" fill="#170a0a" stroke="url(#gold)" stroke-width="2.5"/>
+<g fill="url(#gold)">${ALL.map(k=>{const [x,y]=at(k*30+15,170);return `<path d="M${x} ${y-4}l3 4-3 4-3-4z" transform="rotate(${k*30+15} ${x} ${y})"/>`}).join("")}</g>
 <g id="tiles"></g>
-<circle cx="180" cy="180" r="142.5" fill="none" stroke="url(#gold)" stroke-width="2" pointer-events="none"/>
-<path d="M36 180a144 144 0 0 1 288 0a190 150 0 0 0-288 0z" fill="url(#shine)" pointer-events="none"/>
-<g pointer-events="none"><circle cx="180" cy="180" r="72" fill="url(#gold)"/><circle cx="180" cy="180" r="68" fill="url(#hub)"/><circle cx="180" cy="180" r="61" fill="none" stroke="#e3b558" stroke-opacity=".35"/>
-<text id="mid" x="180" y="190" font-size="46" fill="#fff"></text><text id="mid2" x="180" y="216" font-size="17" fill="#ffe0a0"></text></g>
+<circle cx="180" cy="180" r="148.5" fill="none" stroke="url(#gold)" stroke-width="2" pointer-events="none"/>
+<path d="M30 180a150 150 0 0 1 300 0a200 156 0 0 0-300 0z" fill="url(#shine)" pointer-events="none"/>
+<g pointer-events="none"><circle cx="180" cy="180" r="48" fill="url(#gold)"/><circle cx="180" cy="180" r="45" fill="url(#hub)"/>
+<text id="mid" x="180" y="187" font-size="34" fill="#fff"></text><text id="mid2" x="180" y="206" font-size="14" fill="#ffe0a0"></text></g>
 <g id="ballg" pointer-events="none"><ellipse cx="2" cy="3" rx="8" ry="7" fill="#000" opacity=".5"/><circle r="8" fill="url(#ball)"/></g>`;
-let ang=0,rad=149.5,rot=0,raf=0;
+let ang=0,rad=156.5,rot=0,raf=0;
 function place(){
   $("ballg").setAttribute("transform",`translate(${at(ang,rad)})`);
   $("tiles").setAttribute("transform",`rotate(${rot} 180 180)`);
 }
 let screen="home",phase="spin",state={},shown=new Set(); // state: bricka -> "land" | "ok" | "bad"
+const R=[[113,148,130.5,23],[81,113,96.5,15.5],[48,81,66,13]]; // inre, yttre, textens radie, textstorlek
+// Ramen runt tonartens ackord
+function frame(k){
+  const a=k*30-45,b=k*30+45,c=k*30-15,d=k*30+15,inner=/[m23d]/.test(mode);
+  const p=inner?`M${at(a,149)}A149 149 0 0 1 ${at(b,149)}L${at(b,81)}A81 81 0 0 0 ${at(d,81)}L${at(d,48)}A48 48 0 0 0 ${at(c,48)}L${at(c,81)}A81 81 0 0 0 ${at(a,81)}Z`
+    :`M${at(a,149)}A149 149 0 0 1 ${at(b,149)}L${at(b,113)}A113 113 0 0 0 ${at(a,113)}Z`;
+  return `<path d="${p}" fill="none" stroke="#1d0d08" stroke-width="7" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#e3b558" stroke-width="3.5" stroke-linejoin="round"/>`;
+}
 function tiles(peek){
-  const home=screen==="home";
-  $("tiles").innerHTML=KEYS.map((n,k)=>{
-    const m=home?"":state[k],vis=home||!!m||peek,on=phase==="ask"&&k===target(),tap=home||(phase==="ask"&&mode==="r"&&!m),out=home&&!sel.includes(k);
-    const fill=m==="land"?"#ffe0a0":m==="ok"?"#6fd6a0":m==="bad"?"#ff8f85":k%2?"url(#blk)":"url(#red)";
-    const [x,y]=at(k*30,110),fresh=m&&!shown.has(k);if(m)shown.add(k);
-    const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, klockan ${k||12}`;
-    return `<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${k}" ${tap?`role="button" tabindex="0"`:`role="img"`} ${home?`aria-pressed="${!out}"`:""} aria-label="${lab}"><path class="face" d="${arc(k,74,142,on?1.2:.35)}" fill="${fill}" ${out?'opacity=".28"':""} stroke="${on?"#ffe0a0":"#0a0508"}" stroke-width="${on?4:1.5}" stroke-linejoin="round"/>${learned(k)&&!on?`<path d="${arc(k,136,141,1.6)}" fill="#ffd97a"/>`:""}<text x="${x}" y="${y+8}" font-size="${vis?24:21}" fill="${m?"#15161f":vis?"#fff":"#ffffff80"}" ${out?'opacity=".45"':""}>${vis?n:"?"}</text></g>`;
-  }).join("");
+  const home=screen==="home",landed=!home&&land>=0&&state[land]==="land",names={},deg={};
+  if(landed&&mode!=="r")for(const t of mode){const c=cell(land,t);names[c]=chordName(land,t);deg[c]=DEG[t]}
+  if(landed&&peek)for(const t in DEG)names[cell(land,t)]=chordName(land,t);
+  const used=[true,/[m23]/.test(mode),/d/.test(mode)];
+  let h="";
+  for(let ring=2;ring>=0;ring--)for(let k=0;k<12;k++){
+    const c=ring*12+k,[r1,r2,rt,fs]=R[ring],m=home?"":state[c],on=phase==="ask"&&c===target(),tap=home||(phase==="ask"&&mode==="r"&&ring===0&&!m),out=home&&!sel.includes(k);
+    const n=names[c]||cellName(c),vis=home||!!m||peek,label=vis?n:deg[c]||(used[ring]?"?":"");
+    const fill=m==="land"?"#ffe0a0":m==="ok"?"#6fd6a0":m==="bad"?"#ff8f85":(k+ring)%2?"url(#blk)":"url(#red)";
+    const [x,y]=at(k*30,rt),fresh=m&&!shown.has(c);if(m)shown.add(c);
+    const lab=home?`${n}${learned(k)?", sitter":""}`:`${vis?n:"Dold bricka"}, ${["dur","moll","dim"][ring]}, klockan ${k||12}`;
+    // På framsidan är varje spalt en knapp. Bara durbrickan läses upp.
+    const role=home&&ring?'aria-hidden="true"':tap?'role="button" tabindex="0"':'role="img"';
+    h+=`<g class="tile${tap?" tap":""}${on?" on":""}${fresh?" new":""}" data-k="${c}" ${role} ${home&&!ring?`aria-pressed="${!out}"`:""} ${home&&ring?"":`aria-label="${lab}"`}><path class="face" d="${arc(k,r1,r2,on?1:.3)}" fill="${fill}" ${out?'opacity=".28"':!home&&!used[ring]&&!vis?'opacity=".5"':""} stroke="${on?"#ffe0a0":"#0a0508"}" stroke-width="${on?4:1.5}" stroke-linejoin="round"/>${!ring&&learned(k)&&!on?`<path d="${arc(k,143,147.5,1.4)}" fill="#ffd97a"/>`:""}<text x="${x}" y="${y+fs*.35}" font-size="${vis?fs:fs*.86}" fill="${m?"#15161f":vis?"#fff":deg[c]?"#ffffffcc":"#ffffff66"}" ${out?'opacity=".45"':""}>${label}</text></g>`;
+  }
+  if(landed&&mode!=="r")h+=frame(land);
+  $("tiles").innerHTML=h;
+  // Den lysande brickan ska ligga över ramen
+  const l=$("tiles").querySelector(".on");if(l)$("tiles").append(l);
 }
 
 /* pianot */
@@ -211,9 +238,9 @@ function flash(p,c){const b=$("piano").children[p];b.classList.remove("hit","mis
 
 /* ljud */
 let ctx=null,sound=false;
-function chord(p){
+function chord(p,notes=[0,4,7]){
   if(!sound||!ctx)return;
-  [0,4,7].forEach(i=>{const f=440*2**((60+(p>6?p-12:p)+i-69)/12);[1,2,3].forEach((h,j)=>{
+  notes.forEach(i=>{const f=440*2**((60+(p>6?p-12:p)+i-69)/12);[1,2,3].forEach((h,j)=>{
     const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.03;
     o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime([.11,.04,.015][j],t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.75);
     o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.8)})});
@@ -230,7 +257,7 @@ const SETS=[["Lätta",()=>EASY],["Alla",()=>ALL],["Sitter inte än",weak]];
 const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k));
 function home(){
   cancelAnimationFrame(raf);
-  screen="home";phase="spin";state={};queue=[];shown.clear();rot=0;ang=0;rad=149.5;
+  screen="home";phase="spin";state={};queue=[];shown.clear();rot=0;ang=0;rad=156.5;
   $("app").className="home";$("ring").classList.remove("free");
   const n=sel.length,l=sel.filter(learned).length;
   $("mid").textContent=n;$("mid2").textContent=n===1?"tonart":"tonarter";
@@ -252,9 +279,9 @@ function toggle(k){
 }
 $("home").onclick=home;
 function start(){
-  screen="play";spins=0;won=false;game={};state={};shown.clear();rad=149.5;$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
+  screen="play";spins=0;won=false;game={};state={};shown.clear();rad=156.5;$("sum").hidden=true;$("app").className="play";scrollTo(0,0);
   $("mid").textContent="";$("mid2").textContent="";$("q").textContent="Svep på hjulet";
-  idle(mode==="45"?"Gissa grannarna: V medurs, IV moturs.":mode==="5"?"Gissa V, ett steg medurs.":mode==="4"?"Gissa IV, ett steg moturs.":"Fyll i alla elva brickor.");
+  idle({"45":"Gissa grannarna: V medurs, IV moturs.","5":"Gissa V, ett steg medurs.","4":"Gissa IV, ett steg moturs.",r:"Fyll i alla elva brickor.",m:"Mollen, vi, ligger rakt innanför.",d:"Dim, vii°, ligger innerst."}[mode]||"Fyll i ramen: tonartens sju ackord.");
 }
 $("play").onclick=$("again").onclick=start;
 $("tohome").onclick=()=>{$("sum").hidden=true;home()};
@@ -262,7 +289,7 @@ function summary(){
   $("sumh").textContent=won?(mode==="r"?"Du kan hela cirkeln":"Allt du valde sitter"):"Omgången klar";
   const l=Object.entries(game).sort((a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0]),r=l.reduce((a,x)=>a+x[1][0],0),f=l.reduce((a,x)=>a+x[1][1],0);
   $("sumpts").innerHTML=rows(l);
-  const next=won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":" Prova Varvet i menyn."):"";
+  const next=won?(mode==="r"?" Prova den vid pianot nu.":sel.length<12?" Lägg till fler tonarter i menyn när du vill vidare.":(mode==="45"?" Prova Moll i menyn.":mode==="m"?" Prova Dim i menyn.":mode==="d"?" Prova Alla sju i menyn.":mode.length>2?" Prova dem vid pianot nu.":" Prova IV och V i menyn.")):"";
   $("sumt").textContent=(l.length?`Totalt ${r} rätt och ${f} fel.`:"Du tjuvkikade på alla, så inget räknades.")+next;
   $("sum").hidden=false;$("again").focus();
 }
@@ -271,15 +298,15 @@ $("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="Säker? Tryck i
 
 /* spelet */
 let was=false,land=-1,queue=[],peeked=false,t0=0,spins=0,won=false,game={}; // game: tonart -> [rätt, fel] i omgången
-const rounds=()=>mode==="r"?1:10;
+const rounds=()=>mode==="r"?1:mode.length>2?3:10;
 const target=()=>queue[0]&&queue[0].k;
 function progress(){
   const show=mode!=="r"&&land>=0&&phase!=="roll"&&spins>0;
   if(show){const [r,f]=total(land);$("now").innerHTML=`${KEYS[land]}: <span class="r"><b>${r}</b> rätt</span> &nbsp;<span class="f"><b>${f}</b> fel</span>`}
   else if(mode==="r"&&spins){const g=Object.values(game),r=g.reduce((a,x)=>a+x[0],0),f=g.reduce((a,x)=>a+x[1],0);$("now").innerHTML=`<span class="r"><b>${r}</b> rätt</span> &nbsp;<span class="f"><b>${f}</b> fel</span>`}
   else $("now").textContent="";
-  const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:10,n=Math.max(0,done),p=Math.round(100*n/of);
-  $("nth").textContent=mode==="r"?`${n} av 11`:`Snurr ${Math.max(1,spins)} av 10`;
+  const done=mode==="r"?Object.keys(state).length-(phase==="roll"||!spins?0:1):spins-(phase==="ask"||phase==="roll"?1:0),of=mode==="r"?11:rounds(),n=Math.max(0,done),p=Math.round(100*n/of);
+  $("nth").textContent=mode==="r"?`${n} av 11`:`Snurr ${Math.max(1,spins)} av ${rounds()}`;
   $("prog").style.width=p+"%";$("prog").parentNode.setAttribute("aria-valuenow",p);
 }
 // Svaga tonarter och sådana du inte sett på länge kommer oftare
@@ -298,7 +325,7 @@ function idle(text,cls){
 }
 function clear(){
   if(!Object.keys(state).length)return;
-  state={};shown.clear();$("mid").textContent="";$("mid2").textContent="";$("fbt").textContent="";rad=149.5;place();tiles();
+  state={};shown.clear();$("mid").textContent="";$("mid2").textContent="";$("fbt").textContent="";rad=156.5;place();tiles();
 }
 /* dir: 1 medurs, -1 moturs. speed: grader per millisekund från svepet */
 function spin(dir=1,speed=.8){
@@ -306,7 +333,7 @@ function spin(dir=1,speed=.8){
   if(spins>=rounds()){rot=0;place();summary();return}
   land=pick();phase="roll";spins++;clear();$("ring").classList.remove("free");$("fb").className="p";progress();
   $("spin").hidden=true;$("q").textContent="Kulan rullar …";$("fbt").textContent="";
-  if(calm()){rot=0;ang=land*30;rad=136;place();stop();return}
+  if(calm()){rot=0;ang=land*30;rad=150;place();stop();return}
   // Hjulet stannar alltid med C högst upp, kulan går åt andra hållet
   const turns=speed>1.6?3:speed>.7?2:1,r0=rot,rd=dir*360*turns-r0;
   const T=Math.max(1700,Math.min(3400,3*Math.abs(rd)/Math.max(speed,.1)));
@@ -314,7 +341,7 @@ function spin(dir=1,speed=.8){
   const s0=performance.now();let tick=null;
   const f=t=>{
     const p=Math.max(0,Math.min(1,(t-s0)/T)),e=1-(1-p)**3,q=Math.max(0,(p-.68)/.32);
-    rot=r0+rd*e;ang=a0+ad*e;rad=149.5-13.5*q+Math.abs(Math.sin(q*9))*6*(1-q);
+    rot=r0+rd*e;ang=a0+ad*e;rad=156.5-6.5*q+Math.abs(Math.sin(q*9))*6*(1-q);
     const n=Math.floor((ang-rot)/30);if(n!==tick){tick=n;blip()}
     if(p<1){place();raf=requestAnimationFrame(f)}else{rot=0;ang=land*30;place();stop()}
   };
@@ -322,35 +349,34 @@ function spin(dir=1,speed=.8){
 }
 function stop(){
   state={[land]:"land"};phase="ask";was=allDone();
-  queue=mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[...mode].reverse().map(t=>({k:mod(land+(t==="5"?1:-1)),t}));
+  queue=mode==="r"?Array.from({length:11},(_,i)=>({k:mod(land+1+i),t:"r"})):[...mode].reverse().map(t=>({k:cell(land,t),t}));
   $("piano").classList.remove("off");for(const b of $("piano").children)b.disabled=false;
   $("mid").textContent=KEYS[land];$("fb").className="p";$("fbt").textContent=mode==="r"?"Medurs är V. Du kan också välja en annan bricka.":"Tryck på rätt tangent.";
   chord(pc(land));ask();progress();
 }
 function ask(){
   const c=queue[0];peeked=false;t0=performance.now();$("help").disabled=false;
-  $("q").textContent=c.t==="r"?"Vilken är den lysande brickan?":`Kulan landade på ${KEYS[land]}. Vad är ${c.t==="5"?"V":"IV"}?`;
-  $("mid2").textContent=c.t==="r"?`${11-queue.length} av 11`:c.t==="5"?"V = ?":"IV = ?";
+  $("q").textContent=c.t==="r"?"Vilken är den lysande brickan?":/[m23]/.test(c.t)?`Vilken moll är ${DEG[c.t]} i ${KEYS[land]}?`:c.t==="d"?`Vilken dim är ${DEG.d} i ${KEYS[land]}?`:`Vad är ${DEG[c.t]} i ${KEYS[land]}?`;
+  $("mid2").textContent=c.t==="r"?`${11-queue.length} av 11`:DEG[c.t]+" = ?";
   tiles();
 }
 function answer(p){
   if(phase!=="ask")return;
-  const c=queue.shift(),good=p===pc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)},ms=performance.now()-t0;
+  const c=queue.shift(),good=p===cellPc(c.k),key=(c.t==="r"?c.k:land)+":"+c.t,v={...it(key)},ms=performance.now()-t0;
   if(!good)v.s=0;else if(!peeked)v.s=v.s>=2&&ms>4000?v.s:Math.min(3,v.s+1);
   if(v.s>=2)v.m=true;
   const gk=c.t==="r"?c.k:land;
   if(!good||!peeked){v[good?"r":"f"]=(v[good?"r":"f"]||0)+1;(game[gk]=game[gk]||[0,0])[good?0:1]++}
   v.t=Date.now();S.items[key]=v;put(KEY,S);
   
-  state[c.k]=good?"ok":"bad";flash(pc(c.k),"hit");if(!good)flash(p,"miss");
+  state[c.k]=good?"ok":"bad";flash(cellPc(c.k),"hit");if(!good)flash(p,"miss");
   const name=c.t==="r"?(c.k===6?"F♯ (eller G♭)":KEYS[c.k]):answerName(land,c.t);
-  const msg=(good?"Rätt, ":"Nej, ")+(c.t==="r"?`det är ${name}.`:`${c.t==="5"?"V":"IV"} i ${KEYS[land]} är ${name}.`);
-  chord(pc(c.k));
+  const msg=(good?"Rätt, ":"Nej, ")+(c.t==="r"?`det är ${name}.`:`${DEG[c.t]} i ${KEYS[land]} är ${name}.`);
+  chord(cellPc(c.k),/[m23]/.test(c.t)?[0,3,7]:c.t==="d"?[0,3,6]:undefined);
   if(queue.length){$("fb").className="p "+(good?"ok":"bad");$("fbt").textContent=msg;ask();progress();return}
   won=won||(!was&&allDone());
-  const short=t=>answerName(land,t).split(" ")[0];
   $("mid2").textContent=mode==="r"?"klar":"";
-  $("q").textContent=mode==="r"?"Varvet är klart":`${KEYS[land]}: `+[...mode].map(t=>`${t==="5"?"V":"IV"} är ${short(t)}`).join(", ");
+  $("q").textContent=mode==="r"?"Varvet är klart":mode.length>2?`Alla sju ackord i ${KEYS[land]}`:`${KEYS[land]}: `+[...mode].map(t=>`${DEG[t]} är ${chordName(land,t)}`).join(", ");
   idle(msg,good?"ok":"bad");
 }
 $("spin").onclick=()=>spin();
@@ -391,7 +417,7 @@ addEventListener("pointerup",release);addEventListener("pointercancel",release);
 function tap(e){
   if(swiped){swiped=false;return}
   const g=e.target.closest(".tile");
-  if(screen==="home"){if(g){const k=+g.dataset.k;toggle(k);if(e.type==="keydown")refocus(`.tile[data-k="${k}"]`)}return}
+  if(screen==="home"){if(g){const k=+g.dataset.k%12;toggle(k);if(e.type==="keydown")refocus(`.tile[data-k="${k}"]`)}return}
   if(phase==="spin"){spin();return}
   if(!g||!g.classList.contains("tap"))return;
   const i=queue.findIndex(c=>c.k===+g.dataset.k);
